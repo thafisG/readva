@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { BookLoadingComponent } from './components/book-loading/book-loading.component';
 import { AuthService } from '../dashboard/services/auth.service';
 import { UtilsService } from '../dashboard/services/utils.service';
 
@@ -10,7 +11,7 @@ type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, BookLoadingComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
@@ -28,6 +29,7 @@ export class LoginComponent implements OnInit {
   errorMessage = '';
   feedbackMessage = '';
   isSubmitting = false;
+  isCheckingSession = false;
   resetToken = '';
   resetRequestSent = false;
 
@@ -36,13 +38,17 @@ export class LoginComponent implements OnInit {
     const fragmentToken = resetFragment.startsWith('resetToken=')
       ? resetFragment.slice('resetToken='.length)
       : '';
-    this.resetToken =
-      fragmentToken || this.route.snapshot.queryParamMap.get('resetToken') || '';
+    this.resetToken = fragmentToken || this.route.snapshot.queryParamMap.get('resetToken') || '';
     if (this.resetToken) {
       this.mode = 'reset';
       return;
     }
-    if (await this.authService.ensureInitialized()) await this.navigateAfterAuthentication();
+    this.isCheckingSession = true;
+    try {
+      if (await this.authService.ensureInitialized()) await this.navigateAfterAuthentication();
+    } finally {
+      this.isCheckingSession = false;
+    }
   }
 
   setMode(mode: 'login' | 'register' | 'forgot'): void {
@@ -55,7 +61,7 @@ export class LoginComponent implements OnInit {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.isSubmitting) return;
+    if (this.isSubmitting || this.isCheckingSession) return;
     this.errorMessage = '';
     this.feedbackMessage = '';
     this.errorMessage = this.validate();
@@ -110,7 +116,10 @@ export class LoginComponent implements OnInit {
     if (this.mode === 'register' && this.name.trim().length < 2) {
       return 'Informe como você quer ser chamado.';
     }
-    if ((this.mode === 'register' || this.mode === 'reset') && this.password !== this.passwordConfirmation) {
+    if (
+      (this.mode === 'register' || this.mode === 'reset') &&
+      this.password !== this.passwordConfirmation
+    ) {
       return 'As senhas não coincidem.';
     }
     return '';
@@ -120,10 +129,19 @@ export class LoginComponent implements OnInit {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
+  get loadingMessage(): string {
+    return this.isCheckingSession
+      ? 'Conferindo sua sessão e preparando o Readva…'
+      : 'Estamos abrindo seu espaço de leitura…';
+  }
+
   private getAuthErrorMessage(error: unknown): string {
     const message = error instanceof Error ? error.message : '';
     if (message.includes("Unexpected token '<'") || message.includes('<!doctype')) {
-      return 'Não consegui falar com a API. Inicie o backend na porta 8080 e reinicie o frontend para atualizar o proxy.';
+      return 'A API respondeu uma página inesperada. Tente novamente em alguns instantes; se o erro continuar, o serviço precisa ser verificado.';
+    }
+    if (message.includes('500') || message.includes('502') || message.includes('504')) {
+      return 'O serviço de leitura está demorando para acordar ou encontrou um erro. Aguarde um instante e tente novamente.';
     }
     return message || 'Não foi possível entrar.';
   }

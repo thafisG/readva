@@ -28,10 +28,7 @@ const HOP_BY_HOP_HEADERS = new Set([
   'upgrade',
 ]);
 
-export default async function handler(
-  request: ApiRequest,
-  response: ApiResponse,
-): Promise<void> {
+export default async function handler(request: ApiRequest, response: ApiResponse): Promise<void> {
   const apiOrigin = process.env['READVA_API_URL'];
   if (!apiOrigin) {
     sendJson(response, 503, {
@@ -75,8 +72,15 @@ export default async function handler(
       headers,
       body,
       redirect: 'manual',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(75_000),
     });
+
+    if (upstream.status >= 500) {
+      console.error('Readva API returned an upstream error', {
+        path: destination.pathname,
+        status: upstream.status,
+      });
+    }
 
     const responseHeaders: Record<string, string | string[]> = {};
     upstream.headers.forEach((value, name) => {
@@ -97,9 +101,12 @@ export default async function handler(
       return;
     }
     response.end(new Uint8Array(await upstream.arrayBuffer()));
-  } catch {
-    sendJson(response, 502, {
-      message: 'Não foi possível conectar à API. Verifique o serviço de backend.',
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === 'TimeoutError';
+    sendJson(response, timedOut ? 504 : 502, {
+      message: timedOut
+        ? 'A API demorou para iniciar. Aguarde um pouco e tente novamente.'
+        : 'Não foi possível conectar à API. Verifique o serviço de backend.',
     });
   }
 }
@@ -109,7 +116,8 @@ async function readBody(request: ApiRequest): Promise<ArrayBuffer | undefined> {
   let byteLength = 0;
 
   for await (const chunk of request) {
-    const bytes = typeof chunk === 'string' ? new TextEncoder().encode(chunk) : new Uint8Array(chunk);
+    const bytes =
+      typeof chunk === 'string' ? new TextEncoder().encode(chunk) : new Uint8Array(chunk);
     chunks.push(bytes);
     byteLength += bytes.byteLength;
   }

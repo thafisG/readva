@@ -17,7 +17,7 @@ import {
 } from '../../profile/services/reader-profile-api.service';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_RESET_REQUEST_TIMEOUT_MS = 22_000;
+const AUTH_REQUEST_TIMEOUT_MS = 85_000;
 
 interface AuthenticatedReader {
   id: string;
@@ -46,10 +46,12 @@ export class AuthService {
     try {
       await this.refreshCsrfToken();
       const reader = await firstValueFrom(
-        this.http.post<AuthenticatedReader>('/api/auth/login', {
-          email: email.trim().toLowerCase(),
-          password,
-        }),
+        this.http
+          .post<AuthenticatedReader>('/api/auth/login', {
+            email: email.trim().toLowerCase(),
+            password,
+          })
+          .pipe(timeout(AUTH_REQUEST_TIMEOUT_MS)),
       );
       const user = this.setAuthenticatedReader(reader);
       this.initialization = Promise.resolve(true);
@@ -64,11 +66,13 @@ export class AuthService {
     try {
       await this.refreshCsrfToken();
       const reader = await firstValueFrom(
-        this.http.post<AuthenticatedReader>('/api/auth/register', {
-          displayName: name.trim().replace(/\s+/g, ' '),
-          email: email.trim().toLowerCase(),
-          password,
-        }),
+        this.http
+          .post<AuthenticatedReader>('/api/auth/register', {
+            displayName: name.trim().replace(/\s+/g, ' '),
+            email: email.trim().toLowerCase(),
+            password,
+          })
+          .pipe(timeout(AUTH_REQUEST_TIMEOUT_MS)),
       );
       const user = this.setAuthenticatedReader(reader);
       this.initialization = Promise.resolve(true);
@@ -81,13 +85,13 @@ export class AuthService {
 
   async requestPasswordReset(email: string): Promise<void> {
     try {
-      await this.refreshCsrfToken(PASSWORD_RESET_REQUEST_TIMEOUT_MS);
+      await this.refreshCsrfToken(AUTH_REQUEST_TIMEOUT_MS);
       await firstValueFrom(
         this.http
           .post('/api/auth/password-reset', {
             email: email.trim().toLowerCase(),
           })
-          .pipe(timeout(PASSWORD_RESET_REQUEST_TIMEOUT_MS)),
+          .pipe(timeout(AUTH_REQUEST_TIMEOUT_MS)),
       );
     } catch (error) {
       throw new Error(this.errorMessage(error), { cause: error });
@@ -97,7 +101,11 @@ export class AuthService {
   async confirmPasswordReset(token: string, password: string): Promise<void> {
     try {
       await this.refreshCsrfToken();
-      await firstValueFrom(this.http.post('/api/auth/password-reset/confirm', { token, password }));
+      await firstValueFrom(
+        this.http
+          .post('/api/auth/password-reset/confirm', { token, password })
+          .pipe(timeout(AUTH_REQUEST_TIMEOUT_MS)),
+      );
     } catch (error) {
       throw new Error(this.errorMessage(error), { cause: error });
     }
@@ -159,7 +167,11 @@ export class AuthService {
     try {
       await this.refreshCsrfToken();
       const reader = this.requireAuthenticatedReader(
-        await firstValueFrom(this.http.get<AuthenticatedReader>('/api/auth/session')),
+        await firstValueFrom(
+          this.http
+            .get<AuthenticatedReader>('/api/auth/session')
+            .pipe(timeout(AUTH_REQUEST_TIMEOUT_MS)),
+        ),
       );
       await this.synchronizeProfile(this.setAuthenticatedReader(reader));
       return true;
@@ -169,9 +181,9 @@ export class AuthService {
     }
   }
 
-  private async refreshCsrfToken(timeoutMs?: number): Promise<void> {
+  private async refreshCsrfToken(timeoutMs = AUTH_REQUEST_TIMEOUT_MS): Promise<void> {
     const request = this.http.get('/api/auth/csrf');
-    await firstValueFrom(timeoutMs ? request.pipe(timeout(timeoutMs)) : request);
+    await firstValueFrom(request.pipe(timeout(timeoutMs)));
   }
 
   private requireAuthenticatedReader(value: unknown): AuthenticatedReader {
@@ -317,12 +329,15 @@ export class AuthService {
     }
     if (error instanceof HttpErrorResponse) {
       if (error.status === 0) {
-        return 'Não foi possível acessar o servidor. Confirme se o backend está iniciado.';
+        return 'Não foi possível conectar ao servidor. Aguarde um instante e tente novamente.';
       }
       const apiError = error.error as { message?: unknown; detail?: unknown } | null;
       const apiMessage = apiError?.message ?? apiError?.detail;
       if (typeof apiMessage === 'string' && apiMessage.trim()) return apiMessage;
       if (error.status === 401) return 'E-mail ou senha inválidos.';
+      if (error.status >= 500) {
+        return 'O servidor encontrou um erro ao entrar. Tente novamente; se continuar, a equipe precisa verificar os logs da API.';
+      }
     }
     return 'Não foi possível concluir a autenticação. Tente novamente.';
   }

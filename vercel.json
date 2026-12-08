@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/proxy.ts": {
+      "maxDuration": 90
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path*",
