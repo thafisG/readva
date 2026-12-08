@@ -17,7 +17,7 @@ import {
 } from '../../profile/services/reader-profile-api.service';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const AUTH_REQUEST_TIMEOUT_MS = 85_000;
+const AUTH_REQUEST_TIMEOUT_MS = 175_000;
 
 interface AuthenticatedReader {
   id: string;

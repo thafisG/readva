@@ -31,20 +31,20 @@ O Spring executa as migrações Flyway ao iniciar. Não rode as migrações manu
 
 A recuperação fica desabilitada até configurar um servidor SMTP. No Render, adicione as variáveis abaixo usando as credenciais do provedor de e-mail. Não coloque esses valores no repositório.
 
-| Variável | Valor |
-| --- | --- |
-| `PASSWORD_RESET_ENABLED` | `true` |
-| `MAIL_HOST` | Host SMTP do provedor |
-| `MAIL_PORT` | Porta SMTP, geralmente `587` |
-| `MAIL_USERNAME` | Usuário SMTP |
-| `MAIL_PASSWORD` | Senha ou chave SMTP |
-| `MAIL_FROM` | Endereço remetente verificado pelo provedor |
+| Variável                 | Valor                                       |
+| ------------------------ | ------------------------------------------- |
+| `PASSWORD_RESET_ENABLED` | `true`                                      |
+| `MAIL_HOST`              | Host SMTP do provedor                       |
+| `MAIL_PORT`              | Porta SMTP, geralmente `587`                |
+| `MAIL_USERNAME`          | Usuário SMTP                                |
+| `MAIL_PASSWORD`          | Senha ou chave SMTP                         |
+| `MAIL_FROM`              | Endereço remetente verificado pelo provedor |
 
 `READVA_WEB_ORIGIN` também precisa apontar para `https://readva.vercel.app`. Os links de redefinição expiram em 20 minutos e só podem ser usados uma vez. Se o SMTP não estiver configurado, o formulário informa que a recuperação está indisponível.
 
 ## Limites do plano sem custo
 
-- O Web Service Free do Render dorme depois de 15 minutos sem tráfego; a primeira chamada após o repouso pode levar cerca de um minuto. O filesystem do container é temporário, portanto só o PostgreSQL do Supabase deve guardar dados.
+- O Web Service Free do Render dorme depois de 15 minutos sem tráfego. A primeira chamada pode levar mais de um minuto; os logs recentes do Readva registraram 112 segundos para iniciar a API. O proxy da Vercel agora aguarda até 165 segundos (limite da função: 180 segundos) para cobrir esse despertar. O filesystem do container é temporário, portanto só o PostgreSQL do Supabase deve guardar dados.
 - O Supabase Free inclui 500 MB por banco e pode pausar projetos após uma semana de atividade insuficiente. Ele não inclui backups automáticos.
 - Esses limites significam que login persistente depende de ambos os serviços estarem ativos. Após uma pausa do Supabase, reative o projeto no painel antes de usar a API.
 

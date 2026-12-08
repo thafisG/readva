@@ -72,7 +72,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       headers,
       body,
       redirect: 'manual',
-      signal: AbortSignal.timeout(75_000),
+      signal: AbortSignal.timeout(165_000),
     });
 
     if (upstream.status >= 500) {
