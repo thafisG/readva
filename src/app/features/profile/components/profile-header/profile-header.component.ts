@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../dashboard/services/auth.service';
@@ -16,4 +16,16 @@ export class ProfileHeaderComponent {
   readonly editProfile = output<void>();
   readonly auth = inject(AuthService);
   readonly challenges = inject(ChallengesService);
+  readonly copyFeedback = signal('');
+
+  async copyUsername(): Promise<void> {
+    const username = this.auth.currentUser()?.username;
+    if (!username) return;
+    try {
+      await navigator.clipboard.writeText(`@${username}`);
+      this.copyFeedback.set('Identificador copiado! Envie para seus amigos.');
+    } catch {
+      this.copyFeedback.set(`Seu identificador é @${username}`);
+    }
+  }
 }

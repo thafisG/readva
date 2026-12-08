@@ -174,10 +174,6 @@ export class BookService {
     }
   }
 
-  toggleActivityLike(activityId: string): void {
-    this.activityStore.toggleLike(activityId);
-  }
-
   updateActivity(activityId: string, updatedData: Partial<ReadingActivity>): void {
     const result = this.activityStore.update(activityId, updatedData);
     if (!result?.pagesDifference) return;
@@ -190,6 +186,10 @@ export class BookService {
         false,
       );
     }
+  }
+
+  setActivitySharedToFeed(activityId: string, sharedToFeed: boolean): void {
+    this.activityStore.setSharedToFeed(activityId, sharedToFeed);
   }
 
   private loadUserData(user: UserSession | null): void {

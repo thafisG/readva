@@ -31,6 +31,12 @@
     </label>
 
     <label>
+      Seu @usuário
+      <input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" autocomplete="username" [(ngModel)]="username" />
+      <small>Compartilhe este nome para que outras pessoas encontrem seu perfil.</small>
+    </label>
+
+    <label>
       Bio <span>{{ bio.length }}/280</span>
       <textarea
         name="bio"
@@ -46,7 +52,7 @@
       <button
         type="button"
         class="primary"
-        [disabled]="displayName.trim().length < 2"
+        [disabled]="displayName.trim().length < 2 || username.trim().replace(/^@/, '').length < 3"
         (click)="save()"
       >
         Salvar perfil

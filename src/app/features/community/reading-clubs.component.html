@@ -1,0 +1,326 @@
+<main class="clubs-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link" aria-label="Voltar ao início">← Início</a>
+    <p class="eyebrow">READVA · CLUBE DE LEITURA</p>
+    <h1>Um livro em comum.<br /><span>Cada pessoa no seu ritmo.</span></h1>
+    <p class="intro">
+      Convide quem você gosta, acompanhe um plano que se ajusta ao seu prazo e converse sem receber
+      spoilers de páginas que ainda não leu.
+    </p>
+    <div class="feature-tags" aria-label="Recursos dos clubes">
+      <span>Convite privado</span>
+      <span>Conversa protegida por página</span>
+      <span>Plano adaptável</span>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="feedback error" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (feedbackMessage()) {
+    <p class="feedback success" role="status">{{ feedbackMessage() }}</p>
+  }
+
+  <section class="club-actions" aria-label="Criar ou entrar em um clube">
+    <form class="join-card" (ngSubmit)="joinClub()">
+      <div class="action-icon" aria-hidden="true">↗</div>
+      <div class="action-copy">
+        <h2>Recebeu um convite?</h2>
+        <p>Digite o código que seu clube compartilhou com você.</p>
+      </div>
+      <label class="visually-hidden" for="club-invite-code">Código de convite</label>
+      <div class="join-control">
+        <input
+          id="club-invite-code"
+          name="inviteCode"
+          [(ngModel)]="inviteCode"
+          maxlength="12"
+          placeholder="Ex.: LERJUNTO"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" [disabled]="submitting()">Entrar</button>
+      </div>
+    </form>
+
+    <button
+      class="create-card"
+      type="button"
+      [attr.aria-expanded]="showCreateForm()"
+      aria-controls="create-club-form"
+      (click)="showCreateForm.update((visible) => !visible)"
+    >
+      <span class="action-icon" aria-hidden="true">＋</span>
+      <span class="action-copy">
+        <strong>Começar um clube</strong>
+        <span>Escolha o livro e convide sua turma.</span>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </button>
+  </section>
+
+  @if (showCreateForm()) {
+    <form id="create-club-form" class="create-form" (ngSubmit)="createClub()">
+      <div class="form-heading">
+        <div>
+          <p class="eyebrow">PRIMEIRO, O LIVRO</p>
+          <h2>Prepare o próximo encontro</h2>
+        </div>
+        <button type="button" class="close-form" aria-label="Fechar formulário" (click)="showCreateForm.set(false)">
+          ×
+        </button>
+      </div>
+      <div class="form-grid">
+        <label>
+          Nome do clube
+          <input name="clubName" [(ngModel)]="clubName" maxlength="80" required />
+        </label>
+        <label>
+          Título do livro
+          <input name="bookTitle" [(ngModel)]="bookTitle" maxlength="240" required />
+        </label>
+        <label>
+          Autor
+          <input name="bookAuthor" [(ngModel)]="bookAuthor" maxlength="160" required />
+        </label>
+        <label>
+          Páginas da edição do grupo
+          <input
+            name="totalPages"
+            type="number"
+            [(ngModel)]="totalPages"
+            min="1"
+            max="10000"
+            required
+          />
+        </label>
+        <label>
+          Data desejada para terminar
+          <input name="finishBy" type="date" [(ngModel)]="finishBy" required />
+        </label>
+      </div>
+      <p class="form-note">Cada integrante pode ajustar o próprio progresso e compartilhar só se quiser.</p>
+      <button class="primary-button" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Criando…' : 'Criar clube privado' }}
+      </button>
+    </form>
+  }
+
+  <section class="club-workspace" aria-label="Seus clubes de leitura">
+    <aside class="club-list-panel">
+      <div class="section-title">
+        <p class="eyebrow">SUA ESTANTE COMPARTILHADA</p>
+        <h2>Meus clubes <span>{{ clubs().length }}</span></h2>
+      </div>
+
+      @if (loading()) {
+        <p class="empty-state">Carregando seus clubes…</p>
+      } @else if (clubs().length) {
+        <div class="club-list">
+          @for (club of clubs(); track club.id) {
+            <button
+              type="button"
+              class="club-list-item"
+              [class.selected]="selectedClubId() === club.id"
+              [attr.aria-pressed]="selectedClubId() === club.id"
+              (click)="selectClub(club)"
+            >
+              <span class="book-mark" aria-hidden="true">📖</span>
+              <span class="club-list-copy">
+                <strong>{{ club.name }}</strong>
+                <span>{{ club.bookTitle }}</span>
+              </span>
+              <span class="member-count" [attr.aria-label]="club.memberCount + ' participantes'">
+                {{ club.memberCount }}
+              </span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span aria-hidden="true">☕</span>
+          <p>Seus próximos capítulos em companhia aparecem aqui.</p>
+        </div>
+      }
+    </aside>
+
+    @if (selectedClub(); as club) {
+      <article class="club-detail">
+        <header class="detail-header">
+          <div>
+            <p class="eyebrow">{{ club.name }}</p>
+            <h2>{{ club.bookTitle }}</h2>
+            <p class="book-author">{{ club.bookAuthor }} · {{ club.totalPages }} páginas</p>
+          </div>
+          <div class="detail-actions">
+            <button type="button" class="invite-button" (click)="copyInviteCode(club)">
+              Convidar · {{ club.inviteCode }}
+            </button>
+            <button
+              type="button"
+              class="leave-button"
+              (click)="confirmExit.set(true)"
+              [attr.aria-label]="club.owner ? 'Encerrar este clube' : 'Sair deste clube'"
+            >
+              {{ club.owner ? 'Encerrar clube' : 'Sair' }}
+            </button>
+          </div>
+        </header>
+
+        @if (confirmExit()) {
+          <div class="exit-confirmation" role="alertdialog" aria-labelledby="exit-title">
+            <div>
+              <h3 id="exit-title">{{ club.owner ? 'Encerrar este clube?' : 'Sair deste clube?' }}</h3>
+              <p>
+                @if (club.owner) {
+                  O clube, os integrantes e a conversa serão removidos para todos.
+                } @else {
+                  Você deixa de ver a conversa e o progresso deste grupo.
+                }
+              </p>
+            </div>
+            <div class="exit-actions">
+              <button type="button" class="cancel-exit" (click)="confirmExit.set(false)">
+                Voltar
+              </button>
+              <button type="button" class="confirm-exit" [disabled]="submitting()" (click)="exitSelectedClub()">
+                {{ club.owner ? 'Encerrar clube' : 'Sair do clube' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <section class="reading-plan" aria-labelledby="plan-title">
+          <div class="plan-icon" aria-hidden="true">✦</div>
+          <div class="plan-copy">
+            <p class="eyebrow">SEU PLANO, NO SEU RITMO</p>
+            <h3 id="plan-title">
+              @if (club.pagesPerWeekToFinish) {
+                {{ club.pagesPerWeekToFinish }} páginas por semana para chegar ao prazo
+              } @else {
+                Livro concluído. Que conquista boa!
+              }
+            </h3>
+            <p>
+              O plano se recalcula quando você atualiza sua página. A meta acompanha seu progresso,
+              sem cobrar que o grupo leia igual.
+            </p>
+          </div>
+        </section>
+
+        <section class="progress-section" aria-labelledby="progress-title">
+          <div class="progress-heading">
+            <div>
+              <h3 id="progress-title">Seu progresso</h3>
+              <p>{{ currentPage }} de {{ club.totalPages }} páginas · {{ progressPercent(club) }}%</p>
+            </div>
+            <p class="deadline">Até {{ club.finishBy | date: 'd MMM' }}</p>
+          </div>
+          <div class="progress-track" role="progressbar" [attr.aria-valuenow]="progressPercent(club)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progresso em ' + club.bookTitle">
+            <span [style.width.%]="progressPercent(club)"></span>
+          </div>
+          <form class="progress-form" (ngSubmit)="saveProgress()">
+            <label for="my-current-page">Até que página você leu?</label>
+            <div class="progress-input-row">
+              <input
+                id="my-current-page"
+                name="currentPage"
+                type="number"
+                [(ngModel)]="currentPage"
+                min="0"
+                [max]="club.totalPages"
+                required
+              />
+              <button class="primary-button" type="submit" [disabled]="submitting()">
+                Atualizar meu plano
+              </button>
+            </div>
+            <label class="share-choice">
+              <input name="shareProgress" type="checkbox" [(ngModel)]="shareProgress" />
+              <span>Mostrar minha página para o grupo</span>
+            </label>
+          </form>
+        </section>
+
+        <section class="members-section" aria-labelledby="members-title">
+          <div class="section-title compact">
+            <p class="eyebrow">LEITURA EM COMPANHIA</p>
+            <h3 id="members-title">{{ club.memberCount }} participantes</h3>
+          </div>
+          <ul class="member-list">
+            @for (member of club.members; track member.displayName + member.me) {
+              <li>
+                <span class="member-avatar" aria-hidden="true">{{ member.displayName.slice(0, 1) }}</span>
+                <span class="member-name">{{ member.displayName }}{{ member.me ? ' (você)' : '' }}</span>
+                <span class="member-progress">
+                  @if (member.currentPage !== null) {
+                    pág. {{ member.currentPage }}
+                  } @else {
+                    Progresso privado
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="discussion-section" aria-labelledby="discussion-title">
+          <div class="section-title compact">
+            <p class="eyebrow">PAPO SEM SPOILERS</p>
+            <h3 id="discussion-title">Conversa até a sua página</h3>
+          </div>
+          <p class="discussion-note">
+            Você só verá comentários de páginas que já alcançou. Marque a página do comentário para
+            proteger quem está um pouco atrás.
+          </p>
+          @if (club.messages.length) {
+            <ol class="message-list" aria-live="polite">
+              @for (message of club.messages; track message.id) {
+                <li>
+                  <div class="message-meta">
+                    <strong>{{ message.authorName }}</strong>
+                    <span>até pág. {{ message.pageNumber }}</span>
+                  </div>
+                  <p>{{ message.content }}</p>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="empty-discussion">Ainda não há comentários até a sua página. Que tal abrir a conversa?</p>
+          }
+          <form class="message-form" (ngSubmit)="postMessage()">
+            <label for="discussion-page">Comentário sobre até a página</label>
+            <input
+              id="discussion-page"
+              name="discussionPage"
+              type="number"
+              [(ngModel)]="discussionPage"
+              min="0"
+              [max]="currentPage"
+              required
+            />
+            <label class="visually-hidden" for="discussion-message">Seu comentário</label>
+            <textarea
+              id="discussion-message"
+              name="messageContent"
+              [(ngModel)]="messageContent"
+              maxlength="1000"
+              rows="3"
+              placeholder="O que você está achando da leitura até aqui?"
+              required
+            ></textarea>
+            <button type="submit" class="primary-button" [disabled]="submitting() || !messageContent.trim()">
+              Enviar sem spoilers
+            </button>
+          </form>
+        </section>
+      </article>
+    } @else if (!loading()) {
+      <section class="club-empty-detail">
+        <span aria-hidden="true">✧</span>
+        <h2>O próximo capítulo pode ser em grupo.</h2>
+        <p>Crie um clube ou entre com um convite para combinar a leitura com alguém.</p>
+      </section>
+    }
+  </section>
+</main>

@@ -69,6 +69,10 @@ $themes: (
   }
 }
 
+:host .moka-floating {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .moka-avatar,
   .moka-floating,

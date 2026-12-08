@@ -1,11 +1,10 @@
 <main class="login-wrapper">
   <section class="login-split" aria-labelledby="auth-title">
-    <div class="login-left" aria-hidden="true">
-      <img src="assets/ilustra1.jpg" alt="" class="login-bg" />
-      <div class="login-left-overlay">
-        <h2>Sua jornada de<br />leitura começa aqui.</h2>
-        <p>Registre, acompanhe e compartilhe<br />cada livro que você lê.</p>
-      </div>
+    <div class="login-left" [class.is-loading]="isLoading">
+      <app-book-loading
+        [isPlaying]="isLoading"
+        [messages]="positiveMessages"
+      />
     </div>
 
     <div class="login-right">
@@ -136,9 +135,13 @@
           <p class="auth-success" role="status">{{ feedbackMessage }}</p>
         }
 
-        <button type="submit" class="premium-btn" [disabled]="isSubmitting || isCheckingSession">
+        <button
+          type="submit"
+          class="premium-btn"
+          [disabled]="isSubmitting() || isCheckingSession()"
+        >
           {{
-            isSubmitting || isCheckingSession
+            isSubmitting() || isCheckingSession()
               ? 'Só um instante…'
               : mode === 'register'
                 ? 'Criar conta e entrar'
@@ -152,10 +155,6 @@
           }}
         </button>
       </form>
-
-      @if (isSubmitting || isCheckingSession) {
-        <app-book-loading [message]="loadingMessage" />
-      }
 
       @if (mode === 'login') {
         <p class="account-prompt">

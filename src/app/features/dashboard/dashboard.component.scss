@@ -939,3 +939,23 @@ $themes: (
     height: 64px;
   }
 }
+.club-invitation-card p {
+  margin: 0 0 12px;
+  color: #86776f;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.club-invitation-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #6b5da1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.club-invitation-card a:hover {
+  text-decoration: underline;
+}

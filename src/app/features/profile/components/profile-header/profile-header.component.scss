@@ -193,3 +193,6 @@ p {
   flex-wrap: wrap;
   gap: 8px;
 }
+.reader-id { display: inline-flex; align-items: center; gap: 9px; margin: 8px 0; padding: 6px 8px 6px 11px; border: 1px solid #eadfd2; border-radius: 99px; background: #fffaf4; color: #694f3c; font-size: .82rem; font-weight: 700; }
+.reader-id button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 99px; background: #f1e5d8; color: #694f3c; font: inherit; font-size: .72rem; cursor: pointer; }
+.copy-feedback { margin: 0 0 6px; color: #58734d; font-size: .75rem; }

@@ -4,6 +4,7 @@ export interface UserSession {
   id?: string;
   email: string;
   name: string;
+  username?: string;
   avatar: string;
   avatarConfig?: AvatarConfig | null;
   bio?: string;

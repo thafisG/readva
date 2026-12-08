@@ -65,7 +65,7 @@ export class ProfileComponent {
 
   async saveIdentity(changes: ProfileIdentityChanges): Promise<void> {
     this.profileError.set('');
-    if (await this.auth.updateProfile(changes.displayName, changes.bio)) {
+    if (await this.auth.updateProfile(changes.displayName, changes.bio, changes.username)) {
       this.identityEditorOpen.set(false);
       return;
     }

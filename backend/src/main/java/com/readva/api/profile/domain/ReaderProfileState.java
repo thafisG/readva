@@ -6,6 +6,7 @@ import java.util.UUID;
 public record ReaderProfileState(
         UUID readerId,
         String displayName,
+        String username,
         String email,
         String bio,
         AvatarConfiguration avatar,

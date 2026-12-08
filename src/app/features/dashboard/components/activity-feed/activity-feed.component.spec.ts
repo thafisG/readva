@@ -20,20 +20,17 @@ const activity: ReadingActivity = {
 };
 
 describe('ActivityFeedComponent', () => {
-  it('emits user intentions without changing domain state', () => {
+  it('emits edit intent without mutating the reading record', () => {
     const fixture = TestBed.createComponent(ActivityFeedComponent);
-    fixture.componentRef.setInput('activeTab', 'meu-feed');
     fixture.componentRef.setInput('ownActivities', [activity]);
-    fixture.componentRef.setInput('globalActivities', []);
-    fixture.componentRef.setInput('following', []);
-    const liked = vi.fn();
-    fixture.componentInstance.ownActivityLiked.subscribe(liked);
+    const edit = vi.fn();
+    fixture.componentInstance.editRequested.subscribe(edit);
     fixture.detectChanges();
 
-    const likeButton = fixture.nativeElement.querySelector('.action-trigger') as HTMLButtonElement;
-    likeButton.click();
+    const editButton = fixture.nativeElement.querySelector('.edit-btn') as HTMLButtonElement;
+    editButton.click();
 
-    expect(liked).toHaveBeenCalledWith('activity-1');
-    expect(activity.hasLiked).toBe(false);
+    expect(edit).toHaveBeenCalledWith(activity);
+    expect(activity.bookTitle).toBe('Livro');
   });
 });

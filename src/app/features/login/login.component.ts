@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +7,31 @@ import { AuthService } from '../dashboard/services/auth.service';
 import { UtilsService } from '../dashboard/services/utils.service';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
+
+const SESSION_MESSAGES = [
+  'Um momento… estamos preparando seu cantinho de leitura.',
+  'Quase lá! Seu próximo capítulo está pertinho.',
+  'A Moka já está preparando um lugar aconchegante.',
+  'Estamos aquecendo as páginas para sua próxima leitura.',
+];
+const LOGIN_MESSAGES = [
+  'Estamos conferindo seu acesso. Sua próxima leitura está pertinho.',
+  'Quase lá! Logo você volta para seu cantinho de leitura.',
+  'Um instante, e a próxima página é sua.',
+];
+const REGISTER_MESSAGES = [
+  'Preparando seu espaço de leitura.',
+  'Sua nova jornada começa com uma página.',
+  'Quase tudo pronto para você ler com a gente.',
+];
+const RECOVERY_MESSAGES = [
+  'Estamos preparando o link para você.',
+  'Um instante e já cuidamos da recuperação.',
+];
+const RESET_MESSAGES = [
+  'Estamos guardando sua nova senha com segurança.',
+  'Mais um instante para concluir.',
+];
 
 @Component({
   selector: 'app-login',
@@ -28,8 +53,8 @@ export class LoginComponent implements OnInit {
   passwordConfirmation = '';
   errorMessage = '';
   feedbackMessage = '';
-  isSubmitting = false;
-  isCheckingSession = false;
+  readonly isSubmitting = signal(false);
+  readonly isCheckingSession = signal(false);
   resetToken = '';
   resetRequestSent = false;
 
@@ -43,11 +68,11 @@ export class LoginComponent implements OnInit {
       this.mode = 'reset';
       return;
     }
-    this.isCheckingSession = true;
+    this.isCheckingSession.set(true);
     try {
       if (await this.authService.ensureInitialized()) await this.navigateAfterAuthentication();
     } finally {
-      this.isCheckingSession = false;
+      this.isCheckingSession.set(false);
     }
   }
 
@@ -61,13 +86,13 @@ export class LoginComponent implements OnInit {
   }
 
   async handleSubmit(): Promise<void> {
-    if (this.isSubmitting || this.isCheckingSession) return;
+    if (this.isSubmitting() || this.isCheckingSession()) return;
     this.errorMessage = '';
     this.feedbackMessage = '';
     this.errorMessage = this.validate();
     if (this.errorMessage) return;
 
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
     try {
       if (this.mode === 'forgot') {
         await this.authService.requestPasswordReset(this.email);
@@ -98,7 +123,7 @@ export class LoginComponent implements OnInit {
     } catch (error) {
       this.errorMessage = this.getAuthErrorMessage(error);
     } finally {
-      this.isSubmitting = false;
+      this.isSubmitting.set(false);
     }
   }
 
@@ -129,10 +154,22 @@ export class LoginComponent implements OnInit {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
-  get loadingMessage(): string {
-    return this.isCheckingSession
-      ? 'Conferindo sua sessão e preparando o Readva…'
-      : 'Estamos abrindo seu espaço de leitura…';
+  get isLoading(): boolean {
+    return this.isSubmitting() || this.isCheckingSession();
+  }
+
+  get positiveMessages(): readonly string[] {
+    if (this.isCheckingSession()) return SESSION_MESSAGES;
+    switch (this.mode) {
+      case 'register':
+        return REGISTER_MESSAGES;
+      case 'forgot':
+        return RECOVERY_MESSAGES;
+      case 'reset':
+        return RESET_MESSAGES;
+      default:
+        return LOGIN_MESSAGES;
+    }
   }
 
   private getAuthErrorMessage(error: unknown): string {

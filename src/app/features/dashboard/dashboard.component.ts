@@ -18,7 +18,6 @@ import { AuthService } from './services/auth.service';
 import { UtilsService } from './services/utils.service';
 import { RecommendationService } from './services/recommendation.service';
 import { BookCatalogService } from './services/book-catalog.service';
-import { UserService } from './services/user.service';
 import { ChallengesService } from './services/challenges.service';
 import { StreakChallengeComponent } from './components/streak-challenge/streak-challenge.component';
 import { LoginComponent } from '../login/login.component';
@@ -37,16 +36,12 @@ import {
 import { DashboardPreferencesService } from './services/dashboard-preferences.service';
 import { A11yModule } from '@angular/cdk/a11y';
 import { RecommendationsComponent } from './components/recommendations/recommendations.component';
-import { SocialPanelComponent } from './components/social-panel/social-panel.component';
 import { SummaryCardExportService } from './services/summary-card-export.service';
 import {
   StartReadingFormComponent,
   type StartReadingRequest,
 } from './components/start-reading-form/start-reading-form.component';
-import {
-  ActivityFeedComponent,
-  type FeedTab,
-} from './components/activity-feed/activity-feed.component';
+import { ActivityFeedComponent } from './components/activity-feed/activity-feed.component';
 import {
   ActivityEditDialogComponent,
   type ActivityEditRequest,
@@ -82,7 +77,6 @@ import { ReadingTimerService } from './services/reading-timer.service';
     MokaCoffeeCheckInComponent,
     MokaGoalCelebrationComponent,
     RecommendationsComponent,
-    SocialPanelComponent,
     A11yModule,
   ],
   templateUrl: './dashboard.component.html',
@@ -101,7 +95,6 @@ export class DashboardComponent implements OnDestroy {
   public utilsService = inject(UtilsService);
   public bookService = inject(BookService);
   public authService = inject(AuthService);
-  public userService = inject(UserService);
   private catalogService = inject(BookCatalogService);
   private recommendationService = inject(RecommendationService);
   private challengesService = inject(ChallengesService);
@@ -114,8 +107,6 @@ export class DashboardComponent implements OnDestroy {
   public editingActivity = signal<ReadingActivity | null>(null);
   public suggestions = signal<BookSuggestion[]>([]);
   public selectedBook = signal<Book | null>(null);
-  public globalFeed = signal<ReadingActivity[]>([]);
-  public activeTab = signal<'meu-feed' | 'global'>('meu-feed');
   public showSummaryModal = signal(false);
   public userProgress = signal<UserProgress>({
     name: 'Leitor',
@@ -153,9 +144,6 @@ export class DashboardComponent implements OnDestroy {
     });
     this.loadSuggestions();
 
-    const email = this.authService.currentUser()?.email || 'guest';
-    this.userService.init(email);
-    this.loadGlobalFeed();
 
     this.initMoka();
     this.manualCoffeeCount.set(this.preferences.getCoffeeCount());
@@ -388,7 +376,6 @@ export class DashboardComponent implements OnDestroy {
       request.category,
     );
 
-    this.loadGlobalFeed();
     setTimeout(() => this.loadSuggestions(), 0);
   }
 
@@ -419,7 +406,6 @@ export class DashboardComponent implements OnDestroy {
     if (this.updateDailyReadingMinutes(minutesRead)) this.showFeedback('goal');
 
     this.queueFirstPostCelebration();
-    this.loadGlobalFeed();
     this.closeModal();
     this.scheduleCoffeeCheckIn(800);
   }
@@ -485,7 +471,6 @@ export class DashboardComponent implements OnDestroy {
     }
 
     this.closeEditModal();
-    this.loadGlobalFeed();
   }
   confirmDeleteActivity(activity: ReadingActivity): void {
     this.deletingActivity.set(activity);
@@ -500,56 +485,6 @@ export class DashboardComponent implements OnDestroy {
 
   cancelDeleteActivity(): void {
     this.deletingActivity.set(null);
-  }
-
-  onLikeTriggered(activityId: string): void {
-    this.bookService.toggleActivityLike(activityId);
-  }
-
-  onFeedTabChanged(tab: FeedTab): void {
-    this.activeTab.set(tab);
-    if (tab === 'global') this.loadGlobalFeed();
-  }
-
-  loadGlobalFeed(): void {
-    this.globalFeed.set(this.userService.getFollowingActivities());
-  }
-
-  followUser(email: string): void {
-    this.userService.follow(email);
-    this.loadGlobalFeed();
-  }
-
-  unfollowUser(email: string): void {
-    this.userService.unfollow(email);
-    this.loadGlobalFeed();
-  }
-
-  toggleFollow(userId: string): void {
-    if (this.userService.isFollowing(userId)) {
-      this.userService.unfollow(userId);
-    } else {
-      this.userService.follow(userId);
-    }
-    this.loadGlobalFeed();
-  }
-
-  getUserName(email: string): string {
-    return this.userService.getUserName(email);
-  }
-
-  onLikeGlobalActivity(activity: ReadingActivity): void {
-    this.globalFeed.update((items) =>
-      items.map((item) =>
-        item.id === activity.id
-          ? {
-              ...item,
-              hasLiked: !item.hasLiked,
-              likes: item.hasLiked ? item.likes - 1 : item.likes + 1,
-            }
-          : item,
-      ),
-    );
   }
 
   handleLogout(): void {
@@ -595,9 +530,7 @@ export class DashboardComponent implements OnDestroy {
     if (this.mokaFeedback()) return this.mokaFeedback()!;
     if (this.dailyGoalProgress() >= 100) return 'goal';
     if (this.bookService.myCurrentBook().length === 0) return 'empty-library';
-    if (this.activeTab() === 'global' && this.userService.following().length === 0) return 'love';
-    if (this.activeTab() === 'meu-feed' && this.bookService.myActivities().length === 0)
-      return 'empty-library';
+    if (this.bookService.myActivities().length === 0) return 'empty-library';
 
     return null;
   });

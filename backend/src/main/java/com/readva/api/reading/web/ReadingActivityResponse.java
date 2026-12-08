@@ -17,6 +17,7 @@ public record ReadingActivityResponse(
         int minutesRead,
         String note,
         LocalDate occurredOn,
+        boolean sharedToFeed,
         Instant createdAt,
         Instant updatedAt) {
     public static ReadingActivityResponse from(ReadingActivity activity) {
@@ -32,6 +33,7 @@ public record ReadingActivityResponse(
                 activity.getMinutesRead(),
                 activity.getNote(),
                 activity.getOccurredOn(),
+                activity.isSharedToFeed(),
                 activity.getCreatedAt(),
                 activity.getUpdatedAt());
     }

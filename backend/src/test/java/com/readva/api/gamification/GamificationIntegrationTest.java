@@ -135,6 +135,7 @@ class GamificationIntegrationTest {
                 minutes,
                 "Sessão sincronizada",
                 date,
+                false,
                 instant,
                 instant);
     }

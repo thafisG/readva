@@ -56,6 +56,7 @@ public class ReadingActivityService {
                         minutesRead,
                         note,
                         occurredOn,
+                        false,
                         now,
                         now));
     }
@@ -126,6 +127,7 @@ public class ReadingActivityService {
                     input.minutesRead(),
                     input.note(),
                     input.occurredOn(),
+                    input.sharedToFeed(),
                     input.createdAt(),
                     input.updatedAt());
         } else {
@@ -139,6 +141,7 @@ public class ReadingActivityService {
                     input.minutesRead(),
                     input.note(),
                     input.occurredOn(),
+                    input.sharedToFeed(),
                     input.updatedAt());
             activity = existing;
         }
@@ -183,6 +186,7 @@ public class ReadingActivityService {
                 command.minutesRead(),
                 note,
                 occurredOn,
+                command.sharedToFeed(),
                 createdAt,
                 updatedAt);
     }
@@ -210,6 +214,7 @@ public class ReadingActivityService {
             int minutesRead,
             String note,
             LocalDate occurredOn,
+            boolean sharedToFeed,
             Instant createdAt,
             Instant updatedAt) {}
 }

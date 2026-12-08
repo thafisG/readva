@@ -14,6 +14,11 @@
       <p class="bio">
         {{ auth.currentUser()?.bio || 'Sua próxima leitura também conta a sua história.' }}
       </p>
+      <div class="reader-id">
+        <span>&#64;{{ auth.currentUser()?.username }}</span>
+        <button type="button" (click)="copyUsername()">Copiar ID</button>
+      </div>
+      @if (copyFeedback()) { <p class="copy-feedback" role="status">{{ copyFeedback() }}</p> }
       <p class="email">{{ auth.currentUser()?.email }}</p>
       <div class="profile-actions">
         <button class="avatar-action" (click)="editProfile.emit()">

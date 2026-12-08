@@ -23,6 +23,9 @@ public class ReaderAccount {
     @Column(name = "normalized_email", nullable = false, unique = true, length = 254)
     private String normalizedEmail;
 
+    @Column(nullable = false, unique = true, length = 30)
+    private String username;
+
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
 
@@ -40,6 +43,7 @@ public class ReaderAccount {
         this.displayName = displayName.trim();
         this.email = email.trim();
         this.normalizedEmail = normalizeEmail(email);
+        this.username = "leitor_" + this.id.toString().replace("-", "").substring(0, 10);
         this.passwordHash = passwordHash;
         this.createdAt = now;
         this.updatedAt = now;
@@ -54,6 +58,11 @@ public class ReaderAccount {
         this.updatedAt = Instant.now();
     }
 
+    public void updateUsername(String username) {
+        this.username = username.trim().toLowerCase(Locale.ROOT).replaceFirst("^@", "");
+        this.updatedAt = Instant.now();
+    }
+
     public void updatePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
         this.updatedAt = Instant.now();
@@ -63,6 +72,7 @@ public class ReaderAccount {
     public String getDisplayName() { return displayName; }
     public String getEmail() { return email; }
     public String getNormalizedEmail() { return normalizedEmail; }
+    public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
 }

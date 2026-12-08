@@ -6,6 +6,7 @@ import type { AvatarConfig } from '../../../core/models/avatar.model';
 export interface ReaderProfileState {
   readerId: string;
   displayName: string;
+  username: string;
   email: string;
   bio: string | null;
   avatar: AvatarConfig | null;
@@ -15,6 +16,7 @@ export interface ReaderProfileState {
 
 export interface SaveReaderProfile {
   displayName: string;
+  username?: string;
   bio: string;
   avatar: AvatarConfig | null;
 }

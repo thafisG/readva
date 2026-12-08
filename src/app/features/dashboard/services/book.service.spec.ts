@@ -174,17 +174,10 @@ describe('BookService', () => {
     expect(challengesStub.onBookFinished).toHaveBeenCalledWith(id);
   });
 
-  it('updates likes and removes activities together with a deleted book', async () => {
+  it('removes a book and its reading activities together', async () => {
     await service.startNewBook('Livro', 'Autor', 100, 'Ficção', 'cover.png');
     const id = service.myBooks()[0].id;
     service.registerProgress(id, 10, '', 0);
-    const activityId = service.myActivities()[0].id;
-
-    service.toggleActivityLike(activityId);
-    expect(service.myActivities()[0]).toMatchObject({ hasLiked: true, likes: 1 });
-    service.toggleActivityLike(activityId);
-    expect(service.myActivities()[0]).toMatchObject({ hasLiked: false, likes: 0 });
-
     service.deleteBook(id);
     expect(service.myBooks()).toHaveLength(0);
     expect(service.myActivities()).toHaveLength(0);

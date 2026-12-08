@@ -139,6 +139,7 @@ export class ReadingActivityService {
       commentsCount: 0,
       hasLiked: false,
       isOwner: true,
+      sharedToFeed: false,
     };
     this.activityState.update((activities) => [activity, ...activities]);
     this.persist();
@@ -177,6 +178,13 @@ export class ReadingActivityService {
     return { activity: updated, pagesDifference: pagesRead - (existing.pagesRead ?? 0) };
   }
 
+  setSharedToFeed(activityId: string, sharedToFeed: boolean): void {
+    this.activityState.update((activities) =>
+      activities.map((activity) => activity.id === activityId ? { ...activity, sharedToFeed } : activity),
+    );
+    this.persist();
+  }
+
   delete(activityId: string): ReadingActivity | null {
     const activity = this.activityState().find((candidate) => candidate.id === activityId);
     if (!activity) return null;
@@ -202,21 +210,6 @@ export class ReadingActivityService {
     });
     this.persist();
     this.challenges.reconcilePersistedActivities();
-  }
-
-  toggleLike(activityId: string): void {
-    this.activityState.update((activities) =>
-      activities.map((activity) =>
-        activity.id === activityId
-          ? {
-              ...activity,
-              hasLiked: !activity.hasLiked,
-              likes: Math.max(0, activity.likes + (activity.hasLiked ? -1 : 1)),
-            }
-          : activity,
-      ),
-    );
-    this.persist();
   }
 
   private async saveRemotely(activity: ReadingActivity): Promise<void> {
@@ -283,6 +276,7 @@ export class ReadingActivityService {
       commentsCount: this.nonNegativeInteger(activity.commentsCount),
       hasLiked: Boolean(activity.hasLiked),
       isOwner: true,
+      sharedToFeed: Boolean(activity.sharedToFeed),
     };
   }
 
@@ -314,6 +308,7 @@ export class ReadingActivityService {
       commentsCount: local?.commentsCount ?? 0,
       hasLiked: local?.hasLiked ?? false,
       isOwner: true,
+      sharedToFeed: record.sharedToFeed ?? local?.sharedToFeed ?? false,
     };
   }
 

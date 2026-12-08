@@ -61,6 +61,12 @@ public class ReadingActivity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "shared_to_feed", nullable = false)
+    private boolean sharedToFeed;
+
+    @Column(name = "shared_note", length = 500)
+    private String sharedNote;
+
     protected ReadingActivity() {}
 
     public ReadingActivity(
@@ -75,6 +81,7 @@ public class ReadingActivity {
             int minutesRead,
             String note,
             LocalDate occurredOn,
+            boolean sharedToFeed,
             Instant createdAt,
             Instant updatedAt) {
         this.id = UUID.randomUUID();
@@ -91,6 +98,7 @@ public class ReadingActivity {
                 minutesRead,
                 note,
                 occurredOn,
+                sharedToFeed,
                 updatedAt);
     }
 
@@ -104,6 +112,7 @@ public class ReadingActivity {
             int minutesRead,
             String note,
             LocalDate occurredOn,
+            boolean sharedToFeed,
             Instant updatedAt) {
         this.bookReference = bookReference;
         this.bookTitle = bookTitle;
@@ -114,11 +123,13 @@ public class ReadingActivity {
         this.minutesRead = minutesRead;
         this.note = note;
         this.occurredOn = occurredOn;
+        this.sharedToFeed = sharedToFeed;
         this.updatedAt = updatedAt == null ? Instant.now() : updatedAt;
     }
 
     public UUID getId() { return id; }
     public UUID getReaderId() { return reader.getId(); }
+    public String getReaderName() { return reader.getDisplayName(); }
     public String getClientId() { return clientId; }
     public String getBookReference() { return bookReference; }
     public String getBookTitle() { return bookTitle; }
@@ -131,4 +142,10 @@ public class ReadingActivity {
     public LocalDate getOccurredOn() { return occurredOn; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public boolean isSharedToFeed() { return sharedToFeed; }
+    public void updateSharing(boolean shared, String note) {
+        this.sharedToFeed = shared;
+        this.sharedNote = shared ? note : null;
+    }
+    public String getSharedNote() { return sharedNote; }
 }

@@ -20,6 +20,7 @@ public record SaveReadingActivityRequest(
         @PositiveOrZero @Max(1000000) int minutesRead,
         @Size(max = 1000) String note,
         @NotNull LocalDate occurredOn,
+        boolean sharedToFeed,
         Instant createdAt,
         Instant updatedAt) {
     SaveReadingActivityCommand toCommand() {
@@ -34,6 +35,7 @@ public record SaveReadingActivityRequest(
                 minutesRead,
                 note,
                 occurredOn,
+                sharedToFeed,
                 createdAt,
                 updatedAt);
     }

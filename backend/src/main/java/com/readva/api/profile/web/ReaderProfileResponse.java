@@ -8,6 +8,7 @@ import java.util.UUID;
 public record ReaderProfileResponse(
         UUID readerId,
         String displayName,
+        String username,
         String email,
         String bio,
         AvatarConfiguration avatar,
@@ -17,6 +18,7 @@ public record ReaderProfileResponse(
         return new ReaderProfileResponse(
                 state.readerId(),
                 state.displayName(),
+                state.username(),
                 state.email(),
                 state.bio(),
                 state.avatar(),

@@ -17,6 +17,7 @@ export interface ReaderActivityRecord {
   occurredOn: string;
   createdAt: string;
   updatedAt: string;
+  sharedToFeed?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -69,6 +70,7 @@ export class ReaderActivityApiService {
       occurredOn: activity.occurredOn ?? this.localDateKey(createdAt),
       createdAt,
       updatedAt: activity.updatedAt ?? createdAt,
+      sharedToFeed: activity.sharedToFeed ?? false,
     };
   }
 

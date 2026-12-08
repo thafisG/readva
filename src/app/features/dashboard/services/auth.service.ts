@@ -121,25 +121,29 @@ export class AuthService {
     if (!current?.id || !isAvatarConfig(avatarConfig)) return false;
     return this.saveProfile({
       displayName: current.name,
+      username: current.username,
       bio: current.bio ?? '',
       avatar: avatarConfig,
     });
   }
 
-  async updateProfile(displayName: string, bio: string): Promise<boolean> {
+  async updateProfile(displayName: string, bio: string, username = this.currentUserSignal()?.username ?? ''): Promise<boolean> {
     const current = this.currentUserSignal();
     const normalizedName = displayName.trim().replace(/\s+/g, ' ');
     const normalizedBio = bio.trim().replace(/\s+/g, ' ');
+    const normalizedUsername = username.trim().replace(/^@/, '').toLowerCase();
     if (
       !current?.id ||
       normalizedName.length < 2 ||
       normalizedName.length > 100 ||
-      normalizedBio.length > 280
+      normalizedBio.length > 280 ||
+      !/^[a-z0-9_]{3,30}$/.test(normalizedUsername)
     ) {
       return false;
     }
     return this.saveProfile({
       displayName: normalizedName,
+      username: normalizedUsername,
       bio: normalizedBio,
       avatar: current.avatarConfig ?? null,
     });
@@ -240,6 +244,7 @@ export class AuthService {
 
   private async saveProfile(profile: {
     displayName: string;
+    username?: string;
     bio: string;
     avatar: AvatarConfig | null;
   }): Promise<boolean> {
@@ -258,6 +263,7 @@ export class AuthService {
     const updated: UserSession = {
       ...user,
       name: profile.displayName.trim(),
+      username: profile.username,
       email: profile.email.trim().toLowerCase(),
       bio: profile.bio ?? '',
       avatarConfig: profile.avatar,

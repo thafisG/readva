@@ -26,4 +26,5 @@ export interface ReadingActivity {
   totalPages?: number;
   completed?: boolean;
   isOwner?: boolean;
+  sharedToFeed?: boolean;
 }

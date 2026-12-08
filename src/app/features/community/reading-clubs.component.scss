@@ -1,0 +1,855 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #faf7f4;
+  color: #392e29;
+}
+
+.clubs-page {
+  width: min(1140px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 24px 0 64px;
+}
+
+.page-header {
+  position: relative;
+  padding: 34px 42px 36px;
+  overflow: hidden;
+  border: 1px solid #efe7df;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 80% 12%, rgba(230, 215, 194, 0.4), transparent 40%),
+    linear-gradient(120deg, #fffdfb, #f8f1e9 68%, #f5eee6);
+}
+
+.back-link {
+  display: inline-flex;
+  margin-bottom: 30px;
+  color: #7d6957;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: #5f4635;
+  text-decoration: underline;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #9b7859;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.page-header h1 {
+  max-width: 680px;
+  margin: 0;
+  color: #332a24;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+
+.page-header h1 span {
+  color: #8c6545;
+}
+
+.intro {
+  max-width: 630px;
+  margin: 18px 0 20px;
+  color: #796f67;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feature-tags span {
+  padding: 7px 11px;
+  border: 1px solid rgba(122, 105, 167, 0.16);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.64);
+  color: #635587;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.club-actions {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.join-card,
+.create-card,
+.create-form,
+.club-list-panel,
+.club-detail,
+.club-empty-detail {
+  border: 1px solid #eee6df;
+  border-radius: 19px;
+  background: #fffdfb;
+  box-shadow: 0 5px 20px rgba(66, 49, 40, 0.035);
+}
+
+.join-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(180px, 0.75fr);
+  align-items: center;
+  gap: 14px;
+  padding: 17px 20px;
+}
+
+.action-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: #f5eadc;
+  color: #9b6942;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.action-copy h2,
+.action-copy strong {
+  display: block;
+  margin: 0 0 4px;
+  color: #3e3441;
+  font-size: 0.91rem;
+  font-weight: 750;
+}
+
+.action-copy p,
+.action-copy > span {
+  display: block;
+  margin: 0;
+  color: #96877e;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.join-control {
+  display: flex;
+  gap: 7px;
+}
+
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e8dfd8;
+  border-radius: 11px;
+  background: #fff;
+  color: #392e29;
+  font: inherit;
+}
+
+input {
+  min-height: 42px;
+  padding: 9px 12px;
+}
+
+textarea {
+  padding: 12px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #b89577;
+  outline: 3px solid rgba(137, 103, 73, 0.14);
+}
+
+.join-control input {
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.join-control button,
+.primary-button,
+.invite-button {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 11px;
+  background: #79563f;
+  color: #fff;
+  font: inherit;
+  font-size: 0.77rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.join-control button:hover:not(:disabled),
+.primary-button:hover:not(:disabled),
+.invite-button:hover {
+  transform: translateY(-1px);
+  background: #654632;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(121, 86, 63, 0.3);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.create-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.create-card:hover {
+  border-color: #d8cfee;
+  background: #fcfbff;
+}
+
+.create-card .action-copy {
+  flex: 1;
+}
+
+.arrow {
+  color: #8a7bb9;
+  font-size: 1.2rem;
+}
+
+.create-form {
+  margin: 18px 0;
+  padding: 25px;
+}
+
+.form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.form-heading h2 {
+  margin: 0;
+  color: #372f46;
+  font-size: 1.2rem;
+}
+
+.close-form {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2eefb;
+  color: #695b92;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-grid label,
+.progress-form > label:first-child,
+.message-form > label:not(.visually-hidden) {
+  display: grid;
+  gap: 7px;
+  color: #655951;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.form-grid label:first-child,
+.form-grid label:nth-child(2) {
+  grid-column: span 1;
+}
+
+.form-note {
+  margin: 14px 0;
+  color: #8f8177;
+  font-size: 0.77rem;
+}
+
+.create-form > .primary-button {
+  min-width: 195px;
+}
+
+.club-workspace {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.club-list-panel {
+  position: sticky;
+  top: 16px;
+  padding: 20px 14px;
+}
+
+.section-title {
+  padding: 0 7px;
+}
+
+.section-title h2,
+.section-title h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #3d3342;
+  font-size: 1rem;
+}
+
+.section-title h2 span {
+  display: grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1edfb;
+  color: #74669e;
+  font-size: 0.7rem;
+}
+
+.club-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 17px;
+}
+
+.club-list-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 9px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.club-list-item:hover,
+.club-list-item.selected {
+  border-color: #e4ddf2;
+  background: #faf5ef;
+}
+
+.book-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: #f3e9de;
+  font-size: 1rem;
+}
+
+.club-list-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+
+.club-list-copy strong,
+.club-list-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.club-list-copy strong {
+  color: #40363f;
+  font-size: 0.78rem;
+}
+
+.club-list-copy span {
+  color: #9a8d83;
+  font-size: 0.7rem;
+}
+
+.member-count {
+  color: #8c7056;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.club-detail {
+  min-width: 0;
+  padding: 26px;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 21px;
+  border-bottom: 1px solid #f0eae5;
+}
+
+.detail-header h2 {
+  margin: 0;
+  color: #382f45;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  letter-spacing: -0.035em;
+}
+
+.book-author {
+  margin: 6px 0 0;
+  color: #91847b;
+  font-size: 0.78rem;
+}
+
+.invite-button {
+  flex: none;
+  border: 1px solid #e2daf2;
+  background: #f5f2fc;
+  color: #66588c;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.leave-button,
+.cancel-exit,
+.confirm-exit {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #eadfda;
+  border-radius: 10px;
+  background: #fff;
+  color: #826f66;
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.leave-button:hover,
+.cancel-exit:hover {
+  background: #f8f3f0;
+}
+
+.exit-confirmation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0;
+  padding: 15px;
+  border: 1px solid #f0d4d0;
+  border-radius: 14px;
+  background: #fff7f5;
+}
+
+.exit-confirmation h3 {
+  margin: 0;
+  color: #67443f;
+  font-size: 0.86rem;
+}
+
+.exit-confirmation p {
+  margin: 5px 0 0;
+  color: #927973;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.exit-actions {
+  display: flex;
+  flex: none;
+  gap: 7px;
+}
+
+.confirm-exit {
+  border-color: #b35f55;
+  background: #b35f55;
+  color: #fff;
+}
+
+.confirm-exit:hover:not(:disabled) {
+  background: #934b43;
+}
+
+.reading-plan {
+  display: flex;
+  gap: 13px;
+  margin: 20px 0;
+  padding: 17px;
+  border: 1px solid #e8e2f5;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #fcf8f2, #f5eee6);
+}
+
+.plan-icon {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: #f1e5d8;
+  color: #896747;
+}
+
+.plan-copy h3 {
+  margin: 0;
+  color: #463c6a;
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+
+.plan-copy p:last-child {
+  max-width: 560px;
+  margin: 6px 0 0;
+  color: #807692;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.progress-section,
+.members-section,
+.discussion-section {
+  padding: 19px 0;
+  border-bottom: 1px solid #f0eae5;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.progress-heading h3 {
+  margin: 0;
+  color: #443a40;
+  font-size: 0.91rem;
+}
+
+.progress-heading p {
+  margin: 5px 0 0;
+  color: #9b8e84;
+  font-size: 0.73rem;
+}
+
+.progress-heading .deadline {
+  color: #75689e;
+  font-weight: 700;
+}
+
+.progress-track {
+  height: 9px;
+  margin: 13px 0 16px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eeeaf3;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c7a17f, #896747);
+  transition: width 0.25s ease;
+}
+
+.progress-form {
+  display: grid;
+  max-width: 480px;
+  gap: 10px;
+}
+
+.progress-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.progress-input-row input {
+  max-width: 125px;
+}
+
+.share-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #867a71;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.share-choice input {
+  width: 16px;
+  min-height: 16px;
+  accent-color: #896747;
+}
+
+.compact {
+  padding: 0;
+}
+
+.member-list,
+.message-list {
+  display: grid;
+  gap: 9px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.member-avatar {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3e9de;
+  color: #896747;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.member-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #5a4f4a;
+  font-size: 0.77rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-progress {
+  color: #988b81;
+  font-size: 0.7rem;
+}
+
+.discussion-note,
+.empty-discussion,
+.empty-state {
+  color: #958980;
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.message-list li {
+  padding: 12px 13px;
+  border: 1px solid #f0eae6;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #71658f;
+  font-size: 0.72rem;
+}
+
+.message-meta span {
+  color: #a09086;
+}
+
+.message-list p {
+  margin: 6px 0 0;
+  color: #574d47;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.message-form input {
+  max-width: 180px;
+}
+
+.message-form .primary-button {
+  justify-self: start;
+}
+
+.club-empty-detail {
+  display: grid;
+  min-height: 260px;
+  align-content: center;
+  justify-items: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.club-empty-detail > span {
+  color: #a17b57;
+  font-size: 2rem;
+}
+
+.club-empty-detail h2 {
+  margin: 11px 0 5px;
+  color: #44372d;
+  font-size: 1.2rem;
+}
+
+.club-empty-detail p {
+  max-width: 380px;
+  margin: 0;
+  color: #92867e;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.feedback {
+  margin: 14px 0;
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-size: 0.8rem;
+}
+
+.feedback.error {
+  border: 1px solid #efc9c3;
+  background: #fff4f2;
+  color: #873a32;
+}
+
+.feedback.success {
+  border: 1px solid #d6e7d9;
+  background: #f4fbf4;
+  color: #426d4a;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 850px) {
+  .club-workspace {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .join-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .join-control {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 680px) {
+  .clubs-page {
+    width: min(100% - 24px, 560px);
+    padding: 12px 0 36px;
+  }
+
+  .page-header {
+    padding: 22px 20px 24px;
+    border-radius: 20px;
+  }
+
+  .back-link {
+    margin-bottom: 24px;
+  }
+
+  .intro {
+    font-size: 0.88rem;
+  }
+
+  .club-actions,
+  .club-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .join-card {
+    grid-template-columns: 36px minmax(0, 1fr);
+    padding: 15px;
+  }
+
+  .join-control {
+    grid-column: 1 / -1;
+  }
+
+  .create-card {
+    padding: 15px;
+  }
+
+  .create-form,
+  .club-detail {
+    padding: 19px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid label:first-child,
+  .form-grid label:nth-child(2) {
+    grid-column: auto;
+  }
+
+  .club-list-panel {
+    position: static;
+  }
+
+  .detail-header {
+    flex-direction: column;
+  }
+
+  .invite-button {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

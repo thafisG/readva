@@ -31,6 +31,17 @@ export const routes: Routes = [
       import('./features/profile/profile.component').then((m) => m.ProfileComponent),
   },
   {
+    path: 'clubes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/community/reading-clubs.component').then((m) => m.ReadingClubsComponent),
+  },
+  {
+    path: 'comunidade',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/social/social.component').then((m) => m.SocialComponent),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent),
   },

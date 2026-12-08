@@ -1,0 +1,78 @@
+:host { display: block; min-height: 100vh; background: #f8f6f2; color: #352f2a; }
+.social-page { width: min(1120px, calc(100% - 40px)); margin: auto; padding: 24px 0 56px; }
+.social-header { max-width: 650px; margin: 4px auto 26px; text-align: center; }
+.back-link { display: inline-block; margin-bottom: 26px; color: #7d6957; text-decoration: none; }
+.eyebrow { margin: 0 0 8px; color: #9b7859; font-size: .68rem; font-weight: 800; letter-spacing: .13em; }
+.social-header h1 { margin: 0; color: #332a24; font: 600 clamp(1.8rem, 4vw, 2.6rem)/1.12 Lora, Georgia, serif; }
+.social-header h1 span { color: #8c6545; }
+.social-header > p:not(.your-handle) { max-width: 510px; margin: 10px auto 0; color: #796f67; line-height: 1.6; }
+.social-header .your-handle { margin-top: 12px; font-size: .78rem; }.your-handle strong { color: #785b41; }.your-handle a { color: #8c6545; font-weight: 700; text-decoration: none; }
+.feedback { margin: 14px 0; padding: 12px 16px; border-radius: 14px; }
+.moka-guide { display: flex; align-items: center; gap: 18px; margin: 0 0 22px; padding: 14px 20px; border: 1px solid #eee4d8; border-radius: 18px; background: #fffaf4; }
+.moka-guide > img { width: 86px; height: 86px; flex: none; object-fit: contain; }
+.moka-guide-content { min-width: 0; flex: 1; }
+.moka-guide h2 { margin: 0 0 10px; color: #49392e; font: 600 1rem Lora, Georgia, serif; }
+.moka-guide ol { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
+.moka-guide li { display: flex; align-items: center; gap: 8px; color: #796f67; font-size: .78rem; }
+.moka-guide li > span { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border-radius: 50%; background: #f1e5d8; color: #896747; font-weight: 800; }
+.moka-guide li p { margin: 0; }
+.moka-guide li strong { color: #5c4634; }
+.welcome-note { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 20px; padding: 16px 18px; border: 1px solid #eee4d8; border-radius: 16px; background: #fffaf4; }
+.welcome-note h2 { margin: 0 0 4px; color: #49392e; font: 600 1rem Lora, Georgia, serif; }
+.welcome-note p { margin: 0; color: #796f67; font-size: .82rem; line-height: 1.55; }
+.welcome-note button { flex: none; padding: 8px 13px; border: 1px solid #e6d9ca; border-radius: 99px; background: #fff; color: #76583d; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.error { background: #fff0ed; color: #a33c2d; }.success { background: #edf6eb; color: #416b3b; }
+.social-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, .8fr); align-items: start; gap: 24px; }
+.feed-column, .discovery-column, .share-copy { min-width: 0; }
+.feed-column, .discovery-column { display: grid; gap: 18px; }
+.share-box, .reading-post, .discovery-card, .following-card, .empty-card, .clubs-link { border: 1px solid #e9e1d8; border-radius: 18px; background: #fffdfa; box-shadow: 0 6px 20px rgba(67, 50, 36, .035); }
+.share-box { display: flex; gap: 14px; padding: 18px; }
+.share-icon { display: grid; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 15px; background: #f5eadc; color: #9b6942; place-items: center; font-size: 1.2rem; }
+.share-copy { min-width: 0; flex: 1; }.share-copy h2,.discovery-card h2,.following-card h2 { margin: 0; font: 600 1.15rem Lora, Georgia, serif; }
+.share-copy p,.hint { color: #837970; font-size: .84rem; line-height: 1.6; }
+.share-copy .sync-note { margin: 8px 0; color: #956c44; font-size: .76rem; }
+.share-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; width: 100%; min-width: 0; margin-top: 14px; }.share-controls select,.share-controls input,.search-form input,.comment-form input { box-sizing: border-box; width: 100%; min-width: 0; height: 43px; padding: 0 12px; border: 1px solid #e5dcd2; border-radius: 12px; background: #fff; color: #403831; font: inherit; }
+.share-controls .primary-button { grid-column: 1 / -1; min-height: 43px; }
+.primary-button { padding: 0 16px; border: 0; border-radius: 12px; background: #7d5f47; color: #fff; font-weight: 700; cursor: pointer; }.primary-button:disabled { opacity: .5; cursor: not-allowed; }
+.inline-link { color: #82644c; font-size: .84rem; font-weight: 700; text-decoration: none; }
+.feed-heading { display: flex; align-items: end; justify-content: space-between; margin-top: 12px; }.feed-heading h2 { margin: 0; font: 600 1.45rem Lora, Georgia, serif; }
+.refresh-button { width: 38px; height: 38px; border: 1px solid #e5dcd2; border-radius: 50%; background: #fff; color: #7d5f47; font-size: 1.35rem; cursor: pointer; }
+.post-list { display: grid; gap: 18px; }.reading-post { overflow: hidden; }
+.post-author { display: flex; align-items: center; gap: 11px; padding: 16px 18px; }.post-author > div:nth-child(2) { display: grid; gap: 3px; }.post-author strong,.reader-name strong { font-size: .88rem; }.post-author span,.reader-name span { color: #92867b; font-size: .74rem; }
+.avatar { display: grid; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid #e8d9c9; border-radius: 50%; background: linear-gradient(145deg, #f6e6d5, #e7d5c2); color: #765638; font: 700 1.05rem Lora, Georgia, serif; place-items: center; }.avatar.small { flex-basis: 34px; width: 34px; height: 34px; font-size: .9rem; }
+.remove-post { margin-left: auto; border: 0; background: none; color: #a1785c; font-size: .75rem; cursor: pointer; }
+.post-content { margin: 0 16px; padding: 26px clamp(20px, 6vw, 52px) 18px; border: 1px solid #eee4d8; border-radius: 18px; background: radial-gradient(ellipse at 90% 0%, #f2e9dd 0, transparent 48%), #fcf8f2; }
+.post-label { margin: 0 0 10px; color: #a17b57; font-size: .63rem; font-weight: 800; letter-spacing: .14em; }.post-content h3 { margin: 0; color: #362e28; font: 600 clamp(1.5rem, 4vw, 2.05rem)/1.15 Lora, Georgia, serif; }.book-author { margin: 8px 0 18px; color: #86776b; font: italic 1rem Lora, Georgia, serif; }
+.reading-stats { display: flex; flex-wrap: wrap; gap: 8px; }.reading-stats span { padding: 7px 11px; border-radius: 99px; background: #efe5d9; color: #76583d; font-size: .72rem; font-weight: 700; }
+blockquote { margin: 20px 0 22px; color: #56483d; font: italic 1rem/1.65 Lora, Georgia, serif; }.card-brand { display: flex; gap: 7px; align-items: center; margin-top: 25px; color: #a28f7d; font-size: .68rem; letter-spacing: .04em; }.card-brand span { color: #b18a62; }
+.post-actions { display: flex; justify-content: space-between; padding: 11px 18px; border-bottom: 1px solid #f0e9e1; }.post-actions button { border: 0; background: transparent; color: #71665d; font: inherit; font-size: .8rem; cursor: pointer; }.post-actions button span { color: #b47578; font-size: 1.1rem; }.post-actions button.liked { color: #a34e57; font-weight: 700; }
+.comments { display: grid; gap: 8px; padding: 12px 18px 2px; }.comments p { margin: 0; color: #5f554c; font-size: .8rem; line-height: 1.5; }.comments span { margin-right: 5px; color: #a3988e; font-size: .72rem; }
+.comment-form { display: flex; gap: 8px; padding: 12px 18px 16px; }.comment-form input { height: 38px; border-radius: 99px; font-size: .78rem; }.comment-form button { padding: 0 10px; border: 0; background: transparent; color: #846448; font-weight: 700; cursor: pointer; }.comment-form button:disabled { opacity: .45; }
+.discovery-card,.following-card { padding: 21px; }.discovery-card h2,.following-card h2 { margin-bottom: 15px; }.search-form { display: flex; align-items: center; gap: 4px; padding-left: 11px; border: 1px solid #e5dcd2; border-radius: 13px; background: #fff; color: #947a62; }.search-form input { border: 0; padding-left: 2px; outline: none; }.search-form button { height: 36px; margin-right: 4px; padding: 0 10px; border: 0; border-radius: 10px; background: #f1e8de; color: #74583e; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.reader-list { display: grid; margin-top: 14px; }.reader-row { display: flex; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px solid #f0e9e1; }.reader-row:last-child { border-bottom: 0; }.reader-name { display: grid; flex: 1; min-width: 0; gap: 2px; }.reader-name strong,.reader-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.reader-row > button { padding: 7px 10px; border: 1px solid #e6ddd4; border-radius: 99px; background: #fff; color: #74583e; font-size: .7rem; font-weight: 700; cursor: pointer; }
+.hint { margin: 13px 0 0; font-size: .78rem; }.empty-card { padding: 30px; color: #81766d; text-align: center; }.empty-feed > span { font-size: 2rem; }.empty-feed h3 { color: #44372d; font: 600 1.2rem Lora, Georgia, serif; }.empty-feed p { max-width: 360px; margin: auto; font-size: .85rem; line-height: 1.6; }
+.clubs-link { display: grid; gap: 8px; padding: 19px; color: #71665d; font-size: .8rem; text-decoration: none; }.clubs-link strong { color: #896747; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 900px) {
+  .social-page { width: min(100% - 26px, 680px); padding-top: 22px; }
+  .social-layout { grid-template-columns: 1fr; }
+  .share-box { padding: 17px; }
+  .moka-guide { align-items: flex-start; gap: 10px; padding: 13px; }
+  .moka-guide > img { width: 58px; height: 58px; }
+  .moka-guide ol { display: grid; gap: 7px; }
+  .welcome-note { align-items: flex-start; }
+  .share-controls { grid-template-columns: minmax(0, 1fr); }
+  .share-controls select, .share-controls input, .share-controls .primary-button { grid-column: 1; min-height: 43px; }
+  .post-content { margin: 0 10px; padding: 22px 20px 16px; }
+  .social-header { margin-bottom: 23px; }
+  .social-header h1 { font-size: clamp(2rem, 6vw, 2.6rem); }
+}
+
+@media (max-width: 420px) {
+  .social-page { width: calc(100% - 20px); }
+  .post-author, .post-actions, .comment-form { padding-right: 12px; padding-left: 12px; }
+  .post-actions { gap: 8px; }
+  .post-actions button { font-size: .74rem; }
+  .comment-form { align-items: center; }
+}
+@media (prefers-reduced-motion: no-preference) { .reading-post { animation: enter .35s ease-out both; } @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } }

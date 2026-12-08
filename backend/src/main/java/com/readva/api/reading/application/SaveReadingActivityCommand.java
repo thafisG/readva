@@ -14,5 +14,6 @@ public record SaveReadingActivityCommand(
         int minutesRead,
         String note,
         LocalDate occurredOn,
+        boolean sharedToFeed,
         Instant createdAt,
         Instant updatedAt) {}

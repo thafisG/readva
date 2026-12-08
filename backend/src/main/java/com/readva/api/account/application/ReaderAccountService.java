@@ -25,6 +25,19 @@ public class ReaderAccountService {
         return repository.saveAndFlush(new ReaderAccount(displayName, email, passwordHash));
     }
 
+    @Transactional
+    public void updateUsername(ReaderAccount reader, String requestedUsername) {
+        String username = requestedUsername.trim().replaceFirst("^@", "").toLowerCase(java.util.Locale.ROOT);
+        if (!username.matches("[a-z0-9_]{3,30}")) {
+            throw new com.readva.api.shared.domain.InvalidRequestException(
+                    "O @usuário deve ter de 3 a 30 letras, números ou _.");
+        }
+        if (repository.existsByUsernameIgnoreCaseAndIdNot(username, reader.getId())) {
+            throw new ConflictException("Esse @usuário já está em uso.");
+        }
+        reader.updateUsername(username);
+    }
+
     @Transactional(readOnly = true)
     public ReaderAccount findById(UUID id) {
         return repository.findById(id)

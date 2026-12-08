@@ -30,6 +30,9 @@ public class ReaderProfileService {
     public ReaderProfileState save(UUID readerId, SaveReaderProfileCommand command) {
         ReaderAccount reader = readerAccountService.findById(readerId);
         reader.updateDisplayName(command.displayName());
+        if (command.username() != null && !command.username().isBlank()) {
+            readerAccountService.updateUsername(reader, command.username());
+        }
         ReaderProfile profile = findOrCreate(reader);
         profile.update(command.bio(), command.avatar());
         return toState(reader, profile);
@@ -53,6 +56,7 @@ public class ReaderProfileService {
         return new ReaderProfileState(
                 reader.getId(),
                 reader.getDisplayName(),
+                reader.getUsername(),
                 reader.getEmail(),
                 profile.getBio(),
                 profile.getAvatar(),

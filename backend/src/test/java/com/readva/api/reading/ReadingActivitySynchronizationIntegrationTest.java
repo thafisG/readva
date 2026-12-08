@@ -81,6 +81,7 @@ class ReadingActivitySynchronizationIntegrationTest {
                 15,
                 "Leitura da noite",
                 LocalDate.of(2026, 8, 20),
+                false,
                 instant,
                 instant);
     }

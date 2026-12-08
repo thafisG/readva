@@ -38,6 +38,16 @@
             }
           </button>
 
+          <button routerLink="/clubes" routerLinkActive="active" class="nav-button">
+            <mat-icon>groups</mat-icon>
+            <span>Clubes de leitura</span>
+          </button>
+
+          <button routerLink="/comunidade" routerLinkActive="active" class="nav-button">
+            <mat-icon>forum</mat-icon>
+            <span>Comunidade</span>
+          </button>
+
           <button routerLink="/perfil" routerLinkActive="active" class="nav-button">
             <mat-icon>person</mat-icon>
             <span>Perfil e Estatísticas</span>
@@ -68,16 +78,9 @@
         <app-start-reading-form (submitted)="handleStartBook($event)" />
 
         <app-activity-feed
-          [activeTab]="activeTab()"
           [ownActivities]="bookService.myActivities()"
-          [globalActivities]="globalFeed()"
-          [following]="userService.following()"
-          (tabChanged)="onFeedTabChanged($event)"
-          (ownActivityLiked)="onLikeTriggered($event)"
           (editRequested)="openEditActivityModal($event)"
           (deleteRequested)="confirmDeleteActivity($event)"
-          (followToggled)="toggleFollow($event)"
-          (globalActivityLiked)="onLikeGlobalActivity($event)"
         />
         @if (editingActivity(); as activity) {
           <app-activity-edit-dialog
@@ -97,6 +100,11 @@
       </main>
 
       <aside class="right-column">
+        <section class="premium-sidebar-card club-invitation-card">
+          <h3 class="sidebar-title">Leia em companhia</h3>
+          <p>Convide sua turma, acompanhe cada ritmo e converse sem spoilers.</p>
+          <a routerLink="/clubes">Conhecer os clubes <span aria-hidden="true">→</span></a>
+        </section>
         <section class="premium-sidebar-card">
           <h3 class="sidebar-title">Lendo Atualmente</h3>
 
@@ -143,13 +151,11 @@
         </section>
 
         <app-recommendations [suggestions]="suggestions()" />
-        <app-social-panel
-          [suggestions]="userService.suggestions()"
-          [following]="userService.following()"
-          [users]="userService.allUsers()"
-          (follow)="followUser($event)"
-          (unfollow)="unfollowUser($event)"
-        />
+        <section class="premium-sidebar-card club-invitation-card community-invitation-card">
+          <h3 class="sidebar-title">Leia junto com outras pessoas</h3>
+          <p>Encontre leitores pelo @usuário, compartilhe seus momentos e troque recomendações.</p>
+          <a routerLink="/comunidade">Abrir comunidade <span aria-hidden="true">→</span></a>
+        </section>
       </aside>
     </div>
   </div>
