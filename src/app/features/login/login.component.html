@@ -157,6 +157,21 @@
       </form>
 
       @if (mode === 'login') {
+        <a class="guest-entry-card" routerLink="/experimentar">
+          <span class="guest-entry-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 6.2C9.8 4.8 6.8 4.5 3.5 5.4v13c3.3-.9 6.3-.6 8.5.8m0-13c2.2-1.4 5.2-1.7 8.5-.8v13c-3.3-.9-6.3-.6-8.5.8m0-13v13.8" />
+            </svg>
+          </span>
+          <span class="guest-entry-copy">
+            <strong>Leia antes de criar conta</strong>
+            <small>Registre seu primeiro momento de leitura</small>
+          </span>
+          <span class="guest-entry-arrow" aria-hidden="true">→</span>
+        </a>
+      }
+
+      @if (mode === 'login') {
         <p class="account-prompt">
           Ainda não tem conta?
           <button type="button" class="text-link" (click)="setMode('register')">

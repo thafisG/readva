@@ -1,0 +1,98 @@
+<main class="guest-reading-page">
+  <header class="guest-header">
+    <a class="brand" routerLink="/login" aria-label="Readva, página de acesso">
+      <span class="brand-mark" aria-hidden="true">r</span>
+      <span>readva</span>
+    </a>
+    <a class="account-link" routerLink="/login">Já tenho uma conta</a>
+  </header>
+
+  <section class="guest-content" aria-labelledby="guest-title">
+    <div class="welcome-copy">
+      <p class="eyebrow">UMA PAUSA, UMA PÁGINA</p>
+      <h1 id="guest-title">Leia primeiro.<br /><span>Decida depois.</span></h1>
+      <p class="intro-copy">Escolha um livro e aproveite seu momento. Você não precisa criar uma conta para começar.</p>
+      <p class="privacy-note"><span aria-hidden="true">✦</span> Seu registro fica neste dispositivo até você criar uma conta.</p>
+    </div>
+
+    <section class="reading-panel" aria-live="polite">
+      @if (stage() === 'choose') {
+        <p class="step-label">SEU PRIMEIRO PASSO</p>
+        <h2>O que você vai ler?</h2>
+        <p class="panel-copy">Busque pelo título ou autor. Se preferir, adicione o livro manualmente.</p>
+
+        <app-book-search (bookSelected)="selectBook($event)" />
+
+        <button
+          type="button"
+          class="manual-toggle"
+          [attr.aria-expanded]="manualEntryOpen()"
+          (click)="manualEntryOpen.set(!manualEntryOpen())"
+        >
+          {{ manualEntryOpen() ? 'Voltar à busca' : 'Não encontrou? Adicionar livro manualmente' }}
+        </button>
+
+        @if (manualEntryOpen()) {
+          <form class="manual-book-form" (ngSubmit)="addManualBook()">
+            <label for="guest-book-title">Título</label>
+            <input id="guest-book-title" name="title" [ngModel]="manualTitle()" (ngModelChange)="manualTitle.set($event)" required maxlength="160" />
+            <label for="guest-book-author">Autoria</label>
+            <input id="guest-book-author" name="author" [ngModel]="manualAuthor()" (ngModelChange)="manualAuthor.set($event)" required maxlength="120" />
+            <label for="guest-book-pages">Total de páginas <span>(opcional)</span></label>
+            <input id="guest-book-pages" name="totalPages" type="number" min="1" [ngModel]="manualPages()" (ngModelChange)="manualPages.set($event)" />
+            <button class="primary-button" type="submit">Continuar com este livro</button>
+          </form>
+        }
+      } @else if (stage() === 'ready' && selectedBook(); as book) {
+        <p class="step-label">LIVRO ESCOLHIDO</p>
+        <div class="selected-book">
+          <img [src]="book.coverUrl" [alt]="'Capa de ' + book.title" />
+          <div>
+            <h2>{{ book.title }}</h2>
+            <p>{{ book.author }}</p>
+          </div>
+        </div>
+        <p class="panel-copy">Encontre uma posição confortável. A Moka cuida do tempo por aqui.</p>
+        <button class="primary-button" type="button" (click)="startReading()">Começar a ler</button>
+        <button class="text-button" type="button" (click)="startAnotherReading()">Escolher outro livro</button>
+      } @else if (stage() === 'reading' || stage() === 'paused') {
+        <p class="step-label">SEU MOMENTO DE LEITURA</p>
+        <h2>{{ selectedBook()?.title }}</h2>
+        <p class="timer" role="timer" aria-label="Tempo de leitura">{{ formattedTime() }}</p>
+        <label class="pages-label" for="guest-pages-read">Páginas lidas <span>(opcional)</span></label>
+        <input id="guest-pages-read" class="pages-input" type="number" min="0" [ngModel]="pagesRead()" (ngModelChange)="pagesRead.set($event)" />
+        <div class="timer-actions">
+          @if (stage() === 'reading') {
+            <button class="secondary-button" type="button" (click)="pauseReading()">Pausar</button>
+            <button class="primary-button" type="button" (click)="finishReading()">Concluir leitura</button>
+          } @else {
+            <button class="primary-button" type="button" (click)="resumeReading()">Continuar lendo</button>
+          }
+        </div>
+      } @else if (stage() === 'complete' && latestCapture(); as capture) {
+        <div class="completion-icon" aria-hidden="true">✦</div>
+        <p class="step-label">LEITURA REGISTRADA</p>
+        <h2>Você fez um lugar para essa história.</h2>
+        <p class="panel-copy">
+          {{ capture.minutesRead }} min com <strong>{{ capture.book.title }}</strong>. Seu registro está salvo neste dispositivo.
+        </p>
+        <button class="secondary-button summary-button" type="button" (click)="openSummary()">Ver meu card de leitura</button>
+        <a class="primary-button signup-button" [routerLink]="['/login']" [queryParams]="{ flow: 'register', returnUrl: '/' }">
+          Criar conta e guardar meu progresso
+        </a>
+        <p class="optional-note">Sem conta, seu registro continua privado neste navegador.</p>
+        <button class="text-button" type="button" (click)="startAnotherReading()">Registrar outra leitura</button>
+      }
+
+      @if (message()) {
+        <p class="form-message" role="alert">{{ message() }}</p>
+      }
+    </section>
+  </section>
+
+  <footer class="guest-footer">Um cantinho tranquilo para voltar às histórias.</footer>
+
+  @if (summaryOpen() && summary(); as cardSummary) {
+    <app-daily-summary-dialog [summary]="cardSummary" (closed)="summaryOpen.set(false)" />
+  }
+</main>

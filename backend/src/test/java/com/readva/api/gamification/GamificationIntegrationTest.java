@@ -65,7 +65,7 @@ class GamificationIntegrationTest {
                 List.of(date),
                 Map.of(date, List.of("read-pages")),
                 List.of(date + ":read-pages"),
-                List.of("first-mission"),
+                List.of("first-mission", "streak-7"),
                 List.of("book-finished-on-device-a"));
 
         ReaderGamificationState firstDevice = gamificationService.importState(reader.getId(), legacy);
@@ -78,6 +78,8 @@ class GamificationIntegrationTest {
         assertThat(reloaded.timeZone()).isEqualTo("America/Fortaleza");
         assertThat(reloaded.missionHistory().get(date)).containsExactly("read-pages");
         assertThat(reloaded.rewardedBookIds()).containsExactly("book-finished-on-device-a");
+        assertThat(reloaded.markedDays()).isEmpty();
+        assertThat(reloaded.achievementIds()).doesNotContain("streak-7");
     }
 
     @Test
@@ -101,18 +103,35 @@ class GamificationIntegrationTest {
     }
 
     @Test
-    void keepsAManualStreakDayAfterItsReadingIsDeleted() {
-        ReaderAccount reader = createReader("manual-streak");
+    void removesAStreakDayWhenItsReadingIsDeleted() {
+        ReaderAccount reader = createReader("reading-streak");
         LocalDate date = LocalDate.of(2026, 8, 21);
         readingActivityService.save(
                 reader.getId(), activity("temporary-session", date, 2, 5, "2026-08-21T12:00:00Z"));
-        gamificationService.markDay(reader.getId(), date);
+        assertThat(gamificationService.get(reader.getId()).markedDays()).containsExactly(date);
 
         readingActivityService.delete(reader.getId(), "temporary-session");
 
-        assertThat(gamificationService.get(reader.getId()).markedDays()).contains(date);
-        gamificationService.unmarkDay(reader.getId(), date);
         assertThat(gamificationService.get(reader.getId()).markedDays()).doesNotContain(date);
+    }
+
+    @Test
+    void ignoresLegacyManualStreakDaysWithoutAReadingRecord() {
+        ReaderAccount reader = createReader("legacy-streak");
+        LocalDate manuallyMarkedDate = LocalDate.of(2026, 8, 21);
+        ImportGamificationCommand legacy = new ImportGamificationCommand(
+                new ReaderGoals(45, 3),
+                "America/Fortaleza",
+                0,
+                List.of(manuallyMarkedDate),
+                Map.of(),
+                List.of(),
+                List.of(),
+                List.of());
+
+        ReaderGamificationState state = gamificationService.importState(reader.getId(), legacy);
+
+        assertThat(state.markedDays()).isEmpty();
     }
 
     private ReaderAccount createReader(String scenario) {

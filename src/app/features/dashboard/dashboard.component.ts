@@ -323,6 +323,14 @@ export class DashboardComponent implements OnDestroy {
 
   readonly dailySummary = computed<DailySummaryViewModel>(() => {
     const progress = this.userProgress();
+    const activitiesToday = this.bookService.myActivities().filter((activity) => {
+      const date = activity.occurredOn ?? activity.timestamp.slice(0, 10);
+      return date === new Date().toLocaleDateString('en-CA');
+    });
+    const latestActivity = activitiesToday[0];
+    const book = latestActivity
+      ? this.bookService.myBooks().find((item) => item.id === latestActivity.bookId)
+      : this.activeTimerBook();
     return {
       readerName: this.authService.currentUser()?.name ?? 'Leitor',
       dateLabel: new Date().toLocaleDateString('pt-BR', {
@@ -334,12 +342,16 @@ export class DashboardComponent implements OnDestroy {
       goalMinutes: progress.dailyGoalMinutes,
       coffeeCount: this.manualCoffeeCount(),
       streakDays: this.streakComponent?.streakCount() ?? progress.currentStreak,
+      bookTitle: latestActivity?.bookTitle ?? book?.title ?? 'Meu momento de leitura',
+      bookAuthor: latestActivity?.bookAuthor ?? book?.author ?? '',
+      bookCoverUrl: book?.coverUrl ?? '',
+      pagesRead: activitiesToday.reduce((total, activity) => total + (activity.pagesRead ?? 0), 0),
     };
   });
 
   private readonly dailyGoalProgress = computed(() => {
     const { minutesRead, goalMinutes } = this.dailySummary();
-    if (goalMinutes <= 0) return 0;
+    if (!goalMinutes || goalMinutes <= 0) return 0;
     return Math.min(Math.max((minutesRead / goalMinutes) * 100, 0), 100);
   });
   readonly activeTimerBook = computed<Book | null>(() => {

@@ -7,7 +7,6 @@ import { ReadingStreakService } from './reading-streak.service';
 
 describe('ChallengesService Moka celebrations', () => {
   let service: ChallengesService;
-  let streakService: ReadingStreakService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,7 +27,7 @@ describe('ChallengesService Moka celebrations', () => {
     });
 
     service = TestBed.inject(ChallengesService);
-    streakService = TestBed.inject(ReadingStreakService);
+    TestBed.inject(ReadingStreakService);
     TestBed.tick();
   });
 
@@ -37,12 +36,10 @@ describe('ChallengesService Moka celebrations', () => {
     expect(pagesMission).toBeDefined();
 
     service.onPagesRead(pagesMission!.target);
-    streakService.toggleToday();
-
     expect(service.hasUnseenMissions()).toBe(true);
     expect(service.unseenMissionIds()).toContain('read-pages');
     expect(service.monthlyStats().completedMissions).toBe(1);
-    expect(service.monthlyStats().activeDays).toBe(1);
+    expect(service.monthlyStats().activeDays).toBe(0);
 
     service.markMissionUpdatesSeen();
 

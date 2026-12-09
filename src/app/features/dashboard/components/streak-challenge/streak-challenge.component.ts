@@ -94,24 +94,9 @@ export class StreakChallengeComponent implements OnInit, OnDestroy, AfterViewChe
     );
   }
 
-  toggleToday() {
-    const { marked: nowMarked, streak } = this.streakService.toggleToday();
-    this.todayMarked.set(nowMarked);
-
-    this.streakCount.set(streak);
-    if (nowMarked) this.celebrateRead();
-    else {
-      this.showConfetti.set(false);
-      this.confettiRunning = false;
-    }
-    this.buildWeekDays();
-  }
-
   markTodayRead() {
-    if (!this.streakService.isTodayMarked()) {
-      this.toggleToday();
-      return;
-    }
+    this.streakService.reconcilePersistedActivities();
+    if (!this.streakService.isTodayMarked()) return;
     this.todayMarked.set(true);
     this.streakCount.set(this.streakService.currentStreak());
     this.celebrateRead();

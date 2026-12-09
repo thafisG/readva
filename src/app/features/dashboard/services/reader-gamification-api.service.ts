@@ -29,7 +29,6 @@ export interface LegacyGamificationState {
   goals: ReadingGoals;
   timeZone: string;
   totalXp: number;
-  markedDays: string[];
   missionHistory: Record<string, string[]>;
   unseenMissionKeys: string[];
   achievementIds: string[];
@@ -60,19 +59,6 @@ export class ReaderGamificationApiService {
       ...goals,
       timeZone,
     });
-  }
-
-  markDay(readerId: string, date: string): Observable<ReaderGamificationState> {
-    return this.http.put<ReaderGamificationState>(
-      `${this.baseUrl(readerId)}/streak-days/${encodeURIComponent(date)}`,
-      null,
-    );
-  }
-
-  unmarkDay(readerId: string, date: string): Observable<ReaderGamificationState> {
-    return this.http.delete<ReaderGamificationState>(
-      `${this.baseUrl(readerId)}/streak-days/${encodeURIComponent(date)}`,
-    );
   }
 
   markMissionsSeen(readerId: string, keys: readonly string[]): Observable<ReaderGamificationState> {

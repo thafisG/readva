@@ -16,6 +16,10 @@ describe('DailySummaryDialogComponent', () => {
       goalMinutes: 60,
       coffeeCount: 2,
       streakDays: 7,
+      bookTitle: 'O Pequeno Príncipe',
+      bookAuthor: 'Antoine de Saint-Exupéry',
+      bookCoverUrl: '',
+      pagesRead: 12,
     });
     fixture.detectChanges();
 
@@ -23,6 +27,8 @@ describe('DailySummaryDialogComponent', () => {
     expect(fixture.componentInstance.firstName()).toBe('Maria');
     expect(fixture.componentInstance.progressPercentage()).toBe(50);
     fixture.componentInstance.exportImage();
-    expect(exporter.export).toHaveBeenCalledWith('daily-summary-card', 'meu-dia-readva.png');
+    expect(exporter.export).toHaveBeenCalledWith('daily-summary-card', 'minha-leitura-readva.png', false);
+    fixture.componentInstance.shareImage();
+    expect(exporter.export).toHaveBeenCalledWith('daily-summary-card', 'minha-leitura-readva.png', true);
   });
 });

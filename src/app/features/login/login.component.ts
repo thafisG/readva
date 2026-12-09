@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { GuestReadingService } from '../../core/guest-reading/guest-reading.service';
 import { BookLoadingComponent } from './components/book-loading/book-loading.component';
 import { AuthService } from '../dashboard/services/auth.service';
 import { UtilsService } from '../dashboard/services/utils.service';
@@ -36,7 +37,7 @@ const RESET_MESSAGES = [
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, BookLoadingComponent],
+  imports: [FormsModule, RouterLink, BookLoadingComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
@@ -45,6 +46,7 @@ export class LoginComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly guestReading = inject(GuestReadingService);
 
   mode: AuthMode = 'login';
   email = '';
@@ -68,9 +70,14 @@ export class LoginComponent implements OnInit {
       this.mode = 'reset';
       return;
     }
+    if (this.route.snapshot.queryParamMap.get('flow') === 'register') this.mode = 'register';
     this.isCheckingSession.set(true);
     try {
-      if (await this.authService.ensureInitialized()) await this.navigateAfterAuthentication();
+      if (await this.authService.ensureInitialized()) {
+        const user = this.authService.currentUser();
+        if (user) this.guestReading.claimFor(user);
+        await this.navigateAfterAuthentication();
+      }
     } finally {
       this.isCheckingSession.set(false);
     }
@@ -118,7 +125,11 @@ export class LoginComponent implements OnInit {
         await this.authService.login(this.email, this.password);
       }
       if (this.mode === 'login' || this.mode === 'register') {
-        if (!this.feedbackMessage) await this.navigateAfterAuthentication();
+        if (!this.feedbackMessage) {
+          const user = this.authService.currentUser();
+          if (user) this.guestReading.claimFor(user);
+          await this.navigateAfterAuthentication();
+        }
       }
     } catch (error) {
       this.errorMessage = this.getAuthErrorMessage(error);
