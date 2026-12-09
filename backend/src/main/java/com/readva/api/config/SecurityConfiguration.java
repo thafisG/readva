@@ -66,7 +66,8 @@ public class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
         http.cors(withDefaults())
-                .csrf(csrf -> csrf.spa().ignoringRequestMatchers("/h2-console/**"))
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(
+                        "/h2-console/**", "/api/webhooks/mercadopago"))
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository)
                         .requireExplicitSave(true))
@@ -77,6 +78,7 @@ public class SecurityConfiguration {
                                 "/api/auth/login",
                                 "/api/auth/password-reset",
                                 "/api/auth/password-reset/confirm",
+                                "/api/webhooks/mercadopago",
                                 "/h2-console/**")
                         .permitAll()
                         .anyRequest()

@@ -24,6 +24,7 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 - missões diárias rotativas, XP, níveis e conquistas;
 - ofensiva baseada somente em sessões de leitura registradas (páginas ou minutos); dias antigos marcados manualmente são descartados;
 - resumo mensal de metas concluídas e dias ativos;
+- retrospectiva mensal de leitura em card compartilhável, recolhida no perfil até ser aberta;
 - recomendações locais por categorias, com explicação do critério;
 - interface responsiva para desktop e dispositivos móveis;
 - animações com suporte à preferência de movimento reduzido.
@@ -167,6 +168,9 @@ Os planos gratuitos têm limites: o serviço Render pode dormir após 15 minutos
 | POST   | `/api/readers/{readerId}/gamification/import`             | importar estado local              |
 | POST   | `/api/readers/{readerId}/gamification/missions/seen`      | confirmar missões vistas           |
 | GET    | `/api/readers/{readerId}/profile`                         | consultar perfil                   |
+| GET    | `/api/readers/{readerId}/subscription`                    | consultar plano e acesso premium   |
+| POST   | `/api/readers/{readerId}/subscription/checkout`           | iniciar checkout (desativado por padrão) |
+| POST   | `/api/webhooks/mercadopago`                               | receber atualização assinada do Mercado Pago |
 | PUT    | `/api/readers/{readerId}/profile`                         | atualizar @usuário/nome/bio/avatar |
 | POST   | `/api/readers/{readerId}/profile/import`                  | importar perfil local              |
 | GET    | `/api/readers/{readerId}/clubs`                           | listar clubes do leitor            |

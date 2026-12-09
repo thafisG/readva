@@ -41,6 +41,10 @@ Enquanto pagamentos e direitos de assinatura não estiverem implementados, não 
 - ativar ou renovar benefícios por webhook validado do processador de pagamento;
 - tratar cancelamento, reembolso e falha de cobrança sem apagar livros, leituras ou publicações.
 
+### Base de assinatura implementada
+
+A migração V13 cria `reader_subscription`, e `GET /api/readers/{readerId}/subscription` retorna o plano da própria conta após validação de propriedade. O checkout do Mercado Pago e o webhook ficam desativados por padrão (`BILLING_ENABLED=false`). Para habilitar sandbox, configure no Render `BILLING_ENABLED=true`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `BILLING_PLUS_AMOUNT` e `BILLING_BACK_URL`; não coloque credenciais no repositório. A migração V14 registra idempotência dos eventos. O webhook valida HMAC e busca o estado atual no provedor antes de atualizar a assinatura. O cliente não pode ativar o plano. Antes de produção, validar no sandbox se uma assinatura autorizada já representa pagamento aprovado, além de cancelamento, renovação, reembolso e chargeback.
+
 ## Ordem de entrega
 
 1. Construir a curadoria avançada e medir se as pessoas usam as recomendações básicas.

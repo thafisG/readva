@@ -25,3 +25,12 @@ readva:
   password-reset:
     enabled: ${PASSWORD_RESET_ENABLED:false}
     from: ${MAIL_FROM:}
+  billing:
+    enabled: ${BILLING_ENABLED:false}
+    mercado-pago:
+      access-token: ${MP_ACCESS_TOKEN:}
+      webhook-secret: ${MP_WEBHOOK_SECRET:}
+      amount: ${BILLING_PLUS_AMOUNT:0}
+      currency: BRL
+      reason: Readva Plus mensal
+      back-url: ${BILLING_BACK_URL:}

@@ -112,6 +112,13 @@ function summarizePeriod(
     pages: totals.pages,
     sessions: activities.filter(isReadingSession).length,
     completedBooks,
+    activeDays: new Set(
+      activities
+        .filter(isReadingSession)
+        .map((activity) => parseActivityDate(activity))
+        .filter((date): date is Date => date !== null)
+        .map(localDateKey),
+    ).size,
   };
 }
 

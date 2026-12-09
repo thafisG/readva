@@ -64,7 +64,7 @@ describe('profile statistics rules', () => {
       currentStreak: 3,
     });
     expect(result.week).toMatchObject({ minutes: 30, pages: 40, completedBooks: 1 });
-    expect(result.month.completedBooks).toBe(1);
+    expect(result.month).toMatchObject({ completedBooks: 1, activeDays: 1 });
     expect(result.categories[0]).toEqual({ name: 'Fantasia', books: 2, percentage: 100 });
   });
 
