@@ -2,6 +2,8 @@
 
 O Readva é uma plataforma de leitura que transforma o hábito de ler em uma jornada visual e motivadora. O leitor acompanha seu progresso, mantém uma biblioteca pessoal, participa de desafios, personaliza o perfil e recebe incentivo da Moka, a mascote do projeto.
 
+**▶️ [Assista ao vídeo de apresentação do Readva](docs/media/readva-marketing-9x16.mp4)**
+
 O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, login, biblioteca, histórico de leitura, gamificação e perfil usam a API; o `localStorage` funciona como cache resiliente e mantém os domínios que continuam em migração.
 
 ## Principais funcionalidades
