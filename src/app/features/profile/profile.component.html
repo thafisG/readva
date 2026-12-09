@@ -8,7 +8,16 @@
       <p class="profile-error" role="alert">{{ profileError() }}</p>
     }
     @let stats = profileStatistics.statistics();
+    @if (auth.currentUser()?.id; as readerId) {
+      <app-subscription-card [readerId]="readerId" />
+    }
     <app-stats-overview [stats]="stats" />
+    <app-monthly-retrospective
+      [summary]="stats.month"
+      [monthLabel]="monthLabel"
+      [readerName]="auth.currentUser()?.name || 'Leitor'"
+      [streak]="stats.currentStreak"
+    />
     <section class="insights-grid">
       <app-weekly-reading-chart [stats]="stats" />
       <app-reading-goals [stats]="stats" />

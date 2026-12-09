@@ -8,6 +8,7 @@ export interface ReadingPeriodSummary {
   pages: number;
   sessions: number;
   completedBooks: number;
+  activeDays: number;
 }
 
 export interface ReadingDayStat {

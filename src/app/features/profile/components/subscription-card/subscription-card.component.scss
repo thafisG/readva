@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+.plan-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid #eadcc9;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #fffdfb, #f7f0e7);
+}
+.plan-card > div {
+  display: grid;
+  gap: 5px;
+}
+.plan-label {
+  color: #a36f43;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.plan-card strong {
+  color: #382f29;
+  font:
+    700 1.15rem Georgia,
+    serif;
+}
+.plan-card p {
+  margin: 0;
+  color: #806a59;
+  font-size: 0.82rem;
+}
+button {
+  flex: none;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #3f72b7;
+  color: white;
+  font: 600 0.85rem inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.plan-error {
+  color: #9c3b32;
+  font-size: 0.82rem;
+}
+@media (max-width: 560px) {
+  .plan-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

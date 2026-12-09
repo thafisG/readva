@@ -15,6 +15,8 @@ import { StatsOverviewComponent } from './components/stats-overview/stats-overvi
 import { WeeklyReadingChartComponent } from './components/weekly-reading-chart/weekly-reading-chart.component';
 import { ProfileGoalsService } from './services/profile-goals.service';
 import { ProfileStatisticsService } from './services/profile-statistics.service';
+import { MonthlyRetrospectiveComponent } from './components/monthly-retrospective/monthly-retrospective.component';
+import { SubscriptionCardComponent } from './components/subscription-card/subscription-card.component';
 
 @Component({
   selector: 'app-profile',
@@ -29,6 +31,8 @@ import { ProfileStatisticsService } from './services/profile-statistics.service'
     AvatarBuilderComponent,
     ProfileIdentityEditorComponent,
     MokaComponent,
+    MonthlyRetrospectiveComponent,
+    SubscriptionCardComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
@@ -40,6 +44,9 @@ export class ProfileComponent {
   readonly avatarBuilderOpen = signal(false);
   readonly identityEditorOpen = signal(false);
   readonly profileError = signal('');
+  readonly monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+    new Date(),
+  );
   readonly mokaMood = computed<MokaMood>(() => {
     const statistics = this.profileStatistics.statistics();
     if (statistics.currentStreak >= 7) return 'streak';

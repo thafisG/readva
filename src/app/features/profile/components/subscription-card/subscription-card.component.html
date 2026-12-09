@@ -1,0 +1,28 @@
+@if (access(); as plan) {
+  @if (plan.checkoutAvailable) {
+    <section class="plan-card" aria-label="Plano Readva">
+      <div>
+        <span class="plan-label">SEU PLANO</span
+        ><strong>{{ plan.premium ? 'Readva Plus' : 'Readva gratuito' }}</strong>
+        <p>
+          {{
+            plan.premium
+              ? 'Seu Plus está ativo.'
+              : 'Sua leitura, metas e comunidade continuam gratuitas.'
+          }}
+        </p>
+        @if (checkingPayment()) {
+          <p role="status">Confirmando sua assinatura com segurança…</p>
+        }
+      </div>
+      @if (!plan.premium) {
+        <button type="button" [disabled]="busy()" (click)="checkout()">
+          {{ busy() ? 'Abrindo…' : 'Conhecer o Plus' }}
+        </button>
+      }
+    </section>
+    @if (error()) {
+      <p class="plan-error" role="alert">{{ error() }}</p>
+    }
+  }
+}

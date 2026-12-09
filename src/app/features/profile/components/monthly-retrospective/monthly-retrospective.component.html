@@ -1,0 +1,60 @@
+<section class="retrospective" aria-labelledby="retrospective-title">
+  <button type="button" class="recap-toggle" (click)="toggle()" [attr.aria-expanded]="expanded()">
+    <span
+      ><span class="eyebrow">RETROSPECTIVA DO MÊS</span><strong>{{ monthLabel() }}</strong
+      ><small>{{ summary().sessions }} momentos · {{ summary().pages }} páginas</small></span
+    >
+    <span class="toggle-icon" aria-hidden="true">{{ expanded() ? '−' : '+' }}</span>
+  </button>
+  @if (expanded()) {
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">UM MÊS DE HISTÓRIAS</p>
+        <h2 id="retrospective-title">Sua retrospectiva de {{ monthLabel() }}</h2>
+      </div>
+      <div class="actions">
+        <button type="button" (click)="download()" [disabled]="exporting()">Baixar card</button>
+        <button type="button" class="share" (click)="share()" [disabled]="exporting()">
+          {{ exporting() ? 'Preparando…' : 'Compartilhar' }}
+        </button>
+      </div>
+    </div>
+    <div id="monthly-retrospective-card" class="story-card">
+      <div class="card-header">
+        <span class="brand">readva</span><span>{{ monthLabel() }}</span>
+      </div>
+      <p class="card-intro">{{ readerName() }}, você abriu espaço para boas histórias.</p>
+      <div class="hero-stat">
+        <strong>{{ summary().sessions }}</strong
+        ><span>momentos de leitura</span>
+      </div>
+      <div class="stats-grid">
+        <div>
+          <strong>{{ summary().pages }}</strong
+          ><span>páginas lidas</span>
+        </div>
+        <div>
+          <strong>{{ summary().minutes }}</strong
+          ><span>minutos juntos</span>
+        </div>
+        <div>
+          <strong>{{ summary().activeDays }}</strong
+          ><span>dias de leitura</span>
+        </div>
+        <div>
+          <strong>{{ summary().completedBooks }}</strong
+          ><span>livros concluídos</span>
+        </div>
+      </div>
+      <p class="streak">✦ Ofensiva atual: {{ streak() }} {{ streak() === 1 ? 'dia' : 'dias' }}</p>
+      <div class="card-footer">
+        <img src="/assets/moka/moka-welcome.png" alt="" /><span
+          >Um capítulo de cada vez.<br /><strong>readva.vercel.app</strong></span
+        >
+      </div>
+    </div>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  }
+</section>
