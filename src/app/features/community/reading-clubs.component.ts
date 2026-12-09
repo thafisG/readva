@@ -2,14 +2,16 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import type { BookSearchResult } from '../../core/models/book.model';
 import { AuthService } from '../dashboard/services/auth.service';
+import { BookSearchComponent } from '../dashboard/components/book-search/book-search.component';
 import { ReadingClubApiService } from './services/reading-club-api.service';
 import type { CreateReadingClub, ReadingClub } from './models/reading-club.model';
 
 @Component({
   selector: 'app-reading-clubs',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, BookSearchComponent],
   templateUrl: './reading-clubs.component.html',
   styleUrl: './reading-clubs.component.scss',
 })
@@ -85,6 +87,12 @@ export class ReadingClubsComponent {
     this.submit(() => this.api.create(this.readerId, request), undefined, () => {
       this.showCreateForm.set(false);
     });
+  }
+
+  selectBook(book: BookSearchResult): void {
+    this.bookTitle = book.title;
+    this.bookAuthor = book.author;
+    if (book.totalPages > 0) this.totalPages = book.totalPages;
   }
 
   joinClub(): void {

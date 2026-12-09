@@ -1,14 +1,18 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { SummaryCardExportService } from '../../services/summary-card-export.service';
 
 export interface DailySummaryViewModel {
   readerName: string;
   dateLabel: string;
   minutesRead: number;
-  goalMinutes: number;
+  goalMinutes: number | null;
   coffeeCount: number;
   streakDays: number;
+  bookTitle: string;
+  bookAuthor: string;
+  bookCoverUrl: string;
+  pagesRead: number;
 }
 
 @Component({
@@ -22,6 +26,10 @@ export interface DailySummaryViewModel {
 export class DailySummaryDialogComponent {
   readonly summary = input.required<DailySummaryViewModel>();
   readonly closed = output<void>();
+  readonly shareText = signal('');
+  readonly exportError = signal('');
+  readonly exporting = signal(false);
+  readonly coverFailed = signal(false);
 
   private readonly exporter = inject(SummaryCardExportService);
 
@@ -37,11 +45,32 @@ export class DailySummaryDialogComponent {
   );
   readonly progressPercentage = computed(() => {
     const { minutesRead, goalMinutes } = this.summary();
-    if (goalMinutes <= 0) return 0;
+    if (!goalMinutes || goalMinutes <= 0) return 0;
     return Math.min(Math.max((minutesRead / goalMinutes) * 100, 0), 100);
   });
 
   exportImage(): void {
-    void this.exporter.export('daily-summary-card', 'meu-dia-readva.png');
+    void this.exportCard(false);
+  }
+
+  shareImage(): void {
+    void this.exportCard(true);
+  }
+
+  onCoverError(): void {
+    this.coverFailed.set(true);
+  }
+
+  private async exportCard(share: boolean): Promise<void> {
+    this.exporting.set(true);
+    this.exportError.set('');
+    try {
+      const ok = await this.exporter.export('daily-summary-card', 'minha-leitura-readva.png', share);
+      if (!ok) this.exportError.set('Não foi possível preparar o card. Tente novamente.');
+    } catch {
+      this.exportError.set('Não foi possível preparar o card. A capa pode não permitir exportação.');
+    } finally {
+      this.exporting.set(false);
+    }
   }
 }

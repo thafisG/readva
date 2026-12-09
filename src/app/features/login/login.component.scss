@@ -175,6 +175,83 @@
   font-size: 0.76rem;
 }
 
+.guest-entry-card {
+  min-height: 68px;
+  margin: 18px 0 0;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e9dac9;
+  border-left: 3px solid #a77b58;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #fbf5ee, #fffaf5);
+  color: #49382c;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: #c9a887;
+    box-shadow: 0 7px 18px rgba(77, 53, 35, 0.09);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(121, 86, 63, 0.3);
+    outline-offset: 3px;
+  }
+}
+
+.guest-entry-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #efe3d5;
+  color: #805a3f;
+
+  svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+}
+
+.guest-entry-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+
+  strong {
+    color: #5d412e;
+    font-size: 0.79rem;
+    font-weight: 700;
+  }
+
+  small {
+    color: #8d7a68;
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+}
+
+.guest-entry-arrow {
+  flex: 0 0 auto;
+  color: #98714f;
+  font-size: 1.15rem;
+  transition: transform 160ms ease;
+}
+
+.guest-entry-card:hover .guest-entry-arrow {
+  transform: translateX(3px);
+}
+
 .text-link {
   padding: 0;
   border: 0;

@@ -46,6 +46,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent),
   },
   {
+    path: 'experimentar',
+    loadComponent: () =>
+      import('./features/guest-reading/guest-reading.component').then((m) => m.GuestReadingComponent),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

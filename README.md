@@ -8,11 +8,13 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 
 - cadastro e login por e-mail e senha, com sessão validada pelo backend;
 - link de cadastro para quem ainda não tem conta e recuperação de senha por e-mail;
+- primeira leitura disponível sem cadastro: cronômetro, resumo e card; o registro fica local e privado até a pessoa entrar ou criar uma conta;
 - perfil com estatísticas, metas, conquistas e avatar personalizável;
 - @usuário público e editável para que leitores encontrem e sigam uns aos outros;
 - avatar no dashboard usado como atalho para o perfil;
 - busca de livros e capas em catálogos externos;
 - registro de páginas, minutos, conclusão e biblioteca pessoal;
+- card de leitura em formato Story (1080 × 1920), com livro, páginas, tempo, ofensiva, Moka e compartilhamento opcional;
 - cronômetro de leitura minimizável com confirmação antes de descartar o progresso;
 - diário privado de leitura e comunidade social com usuários reais;
 - descoberta por @usuário, seguidores persistidos, curtidas e comentários;
@@ -277,7 +279,9 @@ Detalhes adicionais: [arquitetura](docs/architecture.md), [persistência local](
 ## Solução de problemas
 
 - inicie o backend antes do frontend para que o login consiga validar a sessão;
+- o H2 local em arquivo só pode ser aberto por uma instância da API por vez; pare uma execução anterior com `Ctrl+C` antes de iniciar outra;
 - se o login informar que o servidor está indisponível, confirme `http://localhost:8080` e reinicie o `ng serve` após mudanças no proxy;
+- se o backend local acusar divergência de checksum da migração V10, encerre outras instâncias da API e rode uma única vez, dentro de `backend`: `./mvnw.cmd org.flywaydb:flyway-maven-plugin:12.4.0:repair "-Dflyway.url=jdbc:h2:file:./data/readva;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH" -Dflyway.user=sa -Dflyway.password=`. Isso atualiza apenas o histórico Flyway do H2 local; não use o comando no banco de produção. Depois, inicie normalmente com `./mvnw.cmd spring-boot:run`.
 - o console H2 utiliza usuário `sa`, senha vazia e a URL JDBC exibida pelo backend;
 - Kubernetes e arquivo `kubeconfig` não são necessários para executar o Readva localmente.
 

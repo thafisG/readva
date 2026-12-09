@@ -75,6 +75,10 @@
           Nome do clube
           <input name="clubName" [(ngModel)]="clubName" maxlength="80" required />
         </label>
+        <div class="club-book-search">
+          <span class="field-label">Buscar livro</span>
+          <app-book-search (bookSelected)="selectBook($event)" />
+        </div>
         <label>
           Título do livro
           <input name="bookTitle" [(ngModel)]="bookTitle" maxlength="240" required />
