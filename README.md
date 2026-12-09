@@ -20,7 +20,7 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 - clubes privados de leitura por convite, com progresso opcional e conversas protegidas por página;
 - plano individual que recalcula o ritmo necessário para terminar o livro no prazo do clube;
 - missões diárias rotativas, XP, níveis e conquistas;
-- ofensiva sincronizada com leituras já registradas;
+- ofensiva baseada somente em sessões de leitura registradas (páginas ou minutos); dias antigos marcados manualmente são descartados;
 - resumo mensal de metas concluídas e dias ativos;
 - recomendações locais por categorias, com explicação do critério;
 - interface responsiva para desktop e dispositivos móveis;
@@ -105,7 +105,7 @@ Mais detalhes: [guia do backend](backend/README.md).
 | `e2e`  | H2 memória | jornadas completas executadas pelo Playwright |
 | `prod` | PostgreSQL | ambiente real configurado por variáveis       |
 
-O Flyway é a única fonte de alteração do esquema. A migração inicial cria leitores, atividades de leitura, metas diárias, dias de ofensiva e conclusões de missões; a segunda adiciona as credenciais dos leitores; a terceira cria a biblioteca pessoal; a quarta prepara o histórico de leitura para sincronização idempotente; a quinta persiste metas, ofensiva, missões, XP, conquistas e o controle da migração local; a sexta cria o perfil persistente; a sétima cria os tokens de redefinição de senha; a oitava alinha o tipo do hash do token; a nona cria clubes e conversas protegidas por página; e a décima adiciona @usuários, seguidores, publicações opt-in, curtidas e comentários. O Hibernate usa `ddl-auto: validate`, portanto valida as entidades sem modificar tabelas silenciosamente.
+O Flyway é a única fonte de alteração do esquema. A migração inicial cria leitores, atividades de leitura, metas diárias, dias de ofensiva e conclusões de missões; a segunda adiciona as credenciais dos leitores; a terceira cria a biblioteca pessoal; a quarta prepara o histórico de leitura para sincronização idempotente; a quinta persiste metas, ofensiva, missões, XP, conquistas e o controle da migração local; a sexta cria o perfil persistente; a sétima cria os tokens de redefinição de senha; a oitava alinha o tipo do hash do token; a nona cria clubes e conversas protegidas por página; a décima adiciona @usuários, seguidores, publicações opt-in, curtidas e comentários; a décima primeira garante a nota opcional de publicações; e a décima segunda remove dias de ofensiva sem uma sessão de leitura confirmada. O Hibernate usa `ddl-auto: validate`, portanto valida as entidades sem modificar tabelas silenciosamente.
 
 Configurações importantes:
 
@@ -141,64 +141,62 @@ Os planos gratuitos têm limites: o serviço Render pode dormir após 15 minutos
 
 ## API atual
 
-| Método | Endpoint                                                  | Responsabilidade          |
-| ------ | --------------------------------------------------------- | ------------------------- |
-| GET    | `/api/auth/csrf`                                          | preparar a proteção CSRF  |
-| POST   | `/api/auth/register`                                      | criar conta e sessão      |
-| POST   | `/api/auth/login`                                         | autenticar e criar sessão |
-| POST   | `/api/auth/password-reset`                                | pedir link de recuperação |
-| POST   | `/api/auth/password-reset/confirm`                        | salvar senha nova         |
-| GET    | `/api/auth/session`                                       | consultar a sessão atual  |
-| POST   | `/api/auth/logout`                                        | encerrar a sessão         |
-| GET    | `/api/readers/{readerId}`                                 | consultar um leitor       |
-| POST   | `/api/readers/{readerId}/activities`                      | registrar uma leitura     |
-| GET    | `/api/readers/{readerId}/activities`                      | listar leituras do leitor |
-| PUT    | `/api/readers/{readerId}/activities/{id}`                 | criar ou editar leitura   |
-| POST   | `/api/readers/{readerId}/activities/import`               | importar histórico local  |
-| DELETE | `/api/readers/{readerId}/activities/{id}`                 | excluir uma leitura       |
-| GET    | `/api/readers/{readerId}/books`                           | listar a biblioteca       |
-| PUT    | `/api/readers/{readerId}/books/{id}`                      | criar ou atualizar livro  |
-| POST   | `/api/readers/{readerId}/books/import`                    | importar cache local      |
-| DELETE | `/api/readers/{readerId}/books/{id}`                      | excluir um livro          |
-| GET    | `/api/readers/{readerId}/gamification`                    | consultar gamificação     |
-| PUT    | `/api/readers/{readerId}/gamification/goals`              | atualizar metas           |
-| POST   | `/api/readers/{readerId}/gamification/import`             | importar estado local     |
-| PUT    | `/api/readers/{readerId}/gamification/streak-days/{date}` | marcar dia                |
-| DELETE | `/api/readers/{readerId}/gamification/streak-days/{date}` | desmarcar dia             |
-| POST   | `/api/readers/{readerId}/gamification/missions/seen`      | confirmar missões vistas  |
-| GET    | `/api/readers/{readerId}/profile`                         | consultar perfil          |
+| Método | Endpoint                                                  | Responsabilidade                   |
+| ------ | --------------------------------------------------------- | ---------------------------------- |
+| GET    | `/api/auth/csrf`                                          | preparar a proteção CSRF           |
+| POST   | `/api/auth/register`                                      | criar conta e sessão               |
+| POST   | `/api/auth/login`                                         | autenticar e criar sessão          |
+| POST   | `/api/auth/password-reset`                                | pedir link de recuperação          |
+| POST   | `/api/auth/password-reset/confirm`                        | salvar senha nova                  |
+| GET    | `/api/auth/session`                                       | consultar a sessão atual           |
+| POST   | `/api/auth/logout`                                        | encerrar a sessão                  |
+| GET    | `/api/readers/{readerId}`                                 | consultar um leitor                |
+| POST   | `/api/readers/{readerId}/activities`                      | registrar uma leitura              |
+| GET    | `/api/readers/{readerId}/activities`                      | listar leituras do leitor          |
+| PUT    | `/api/readers/{readerId}/activities/{id}`                 | criar ou editar leitura            |
+| POST   | `/api/readers/{readerId}/activities/import`               | importar histórico local           |
+| DELETE | `/api/readers/{readerId}/activities/{id}`                 | excluir uma leitura                |
+| GET    | `/api/readers/{readerId}/books`                           | listar a biblioteca                |
+| PUT    | `/api/readers/{readerId}/books/{id}`                      | criar ou atualizar livro           |
+| POST   | `/api/readers/{readerId}/books/import`                    | importar cache local               |
+| DELETE | `/api/readers/{readerId}/books/{id}`                      | excluir um livro                   |
+| GET    | `/api/readers/{readerId}/gamification`                    | consultar gamificação              |
+| PUT    | `/api/readers/{readerId}/gamification/goals`              | atualizar metas                    |
+| POST   | `/api/readers/{readerId}/gamification/import`             | importar estado local              |
+| POST   | `/api/readers/{readerId}/gamification/missions/seen`      | confirmar missões vistas           |
+| GET    | `/api/readers/{readerId}/profile`                         | consultar perfil                   |
 | PUT    | `/api/readers/{readerId}/profile`                         | atualizar @usuário/nome/bio/avatar |
-| POST   | `/api/readers/{readerId}/profile/import`                  | importar perfil local     |
-| GET    | `/api/readers/{readerId}/clubs`                            | listar clubes do leitor   |
-| POST   | `/api/readers/{readerId}/clubs`                            | criar clube privado       |
-| POST   | `/api/readers/{readerId}/clubs/join`                       | entrar com convite        |
-| GET    | `/api/readers/{readerId}/clubs/{clubId}`                   | consultar clube e conversa |
-| PUT    | `/api/readers/{readerId}/clubs/{clubId}/progress`          | ajustar plano individual  |
-| POST   | `/api/readers/{readerId}/clubs/{clubId}/messages`          | enviar comentário protegido |
-| DELETE | `/api/readers/{readerId}/clubs/{clubId}/membership`        | sair do clube             |
-| DELETE | `/api/readers/{readerId}/clubs/{clubId}`                   | encerrar como criador     |
-| GET    | `/api/readers/{readerId}/social/users?query=`              | buscar leitores por @usuário |
-| GET    | `/api/readers/{readerId}/social/following`                 | listar quem segue         |
-| POST   | `/api/readers/{readerId}/social/following/{targetId}`      | seguir leitor             |
-| DELETE | `/api/readers/{readerId}/social/following/{targetId}`      | deixar de seguir          |
-| GET    | `/api/readers/{readerId}/social/feed`                       | ler publicações compartilhadas |
-| PUT    | `/api/readers/{readerId}/social/activities/{id}/sharing`   | publicar ou remover leitura |
-| POST   | `/api/readers/{readerId}/social/activities/{id}/likes`     | curtir ou remover curtida |
-| POST   | `/api/readers/{readerId}/social/activities/{id}/comments`  | comentar publicação       |
+| POST   | `/api/readers/{readerId}/profile/import`                  | importar perfil local              |
+| GET    | `/api/readers/{readerId}/clubs`                           | listar clubes do leitor            |
+| POST   | `/api/readers/{readerId}/clubs`                           | criar clube privado                |
+| POST   | `/api/readers/{readerId}/clubs/join`                      | entrar com convite                 |
+| GET    | `/api/readers/{readerId}/clubs/{clubId}`                  | consultar clube e conversa         |
+| PUT    | `/api/readers/{readerId}/clubs/{clubId}/progress`         | ajustar plano individual           |
+| POST   | `/api/readers/{readerId}/clubs/{clubId}/messages`         | enviar comentário protegido        |
+| DELETE | `/api/readers/{readerId}/clubs/{clubId}/membership`       | sair do clube                      |
+| DELETE | `/api/readers/{readerId}/clubs/{clubId}`                  | encerrar como criador              |
+| GET    | `/api/readers/{readerId}/social/users?query=`             | buscar leitores por @usuário       |
+| GET    | `/api/readers/{readerId}/social/following`                | listar quem segue                  |
+| POST   | `/api/readers/{readerId}/social/following/{targetId}`     | seguir leitor                      |
+| DELETE | `/api/readers/{readerId}/social/following/{targetId}`     | deixar de seguir                   |
+| GET    | `/api/readers/{readerId}/social/feed`                     | ler publicações compartilhadas     |
+| PUT    | `/api/readers/{readerId}/social/activities/{id}/sharing`  | publicar ou remover leitura        |
+| POST   | `/api/readers/{readerId}/social/activities/{id}/likes`    | curtir ou remover curtida          |
+| POST   | `/api/readers/{readerId}/social/activities/{id}/comments` | comentar publicação                |
 
-O Angular consome autenticação, biblioteca, histórico de leitura, gamificação e perfil pela API. Ao entrar, os serviços exibem seus caches imediatamente e conciliam o servidor. A primeira sincronização importa os estados legados de gamificação e perfil uma única vez, com marcadores persistidos no banco. O avatar é salvo como escolhas validadas e o SVG é gerado com segurança no navegador. Cada leitura recalcula metas, missões e ofensiva na mesma transação; `occurredOn` preserva o dia correto mesmo entre dispositivos em fusos diferentes.
+O Angular consome autenticação, biblioteca, histórico de leitura, gamificação e perfil pela API. Ao entrar, os serviços exibem seus caches imediatamente e conciliam o servidor. A primeira sincronização importa os estados legados de gamificação e perfil uma única vez, com marcadores persistidos no banco. O avatar é salvo como escolhas validadas e o SVG é gerado com segurança no navegador. Cada leitura com páginas ou minutos registrados recalcula metas, missões e ofensiva na mesma transação; `occurredOn` preserva o dia correto mesmo entre dispositivos em fusos diferentes. Dias marcados manualmente não são aceitos nem importados para a ofensiva.
 
 ## Rotas do frontend
 
-| Rota          | Tela                                              |
-| ------------- | ------------------------------------------------- |
-| `/`           | Dashboard e jornada de leitura                    |
-| `/biblioteca` | Biblioteca pessoal                                |
-| `/desafios`   | Missões, XP e conquistas                          |
-| `/perfil`     | Perfil, estatísticas, metas e avatar              |
-| `/clubes`     | Clubes privados, plano adaptável e conversa segura |
+| Rota          | Tela                                                         |
+| ------------- | ------------------------------------------------------------ |
+| `/`           | Dashboard e jornada de leitura                               |
+| `/biblioteca` | Biblioteca pessoal                                           |
+| `/desafios`   | Missões, XP e conquistas                                     |
+| `/perfil`     | Perfil, estatísticas, metas e avatar                         |
+| `/clubes`     | Clubes privados, plano adaptável e conversa segura           |
 | `/comunidade` | Feed de leituras, descoberta por @usuário e compartilhamento |
-| `/login`      | Login, cadastro e recuperação de senha            |
+| `/login`      | Login, cadastro e recuperação de senha                       |
 
 As rotas pessoais são protegidas pelo `authGuard`, que valida a sessão no servidor.
 

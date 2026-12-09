@@ -131,34 +131,17 @@ public class GamificationRepository {
                 readerId);
     }
 
-    public void markDay(UUID readerId, LocalDate date, boolean manual) {
-        int updated = manual
-                ? jdbc.update(
-                        "UPDATE streak_day SET manual = TRUE WHERE reader_id = ? AND streak_date = ?",
-                        readerId,
-                        Date.valueOf(date))
-                : 0;
-        if (updated == 0
-                && !exists(
-                        "SELECT COUNT(*) FROM streak_day WHERE reader_id = ? AND streak_date = ?",
-                        readerId,
-                        Date.valueOf(date))) {
-            jdbc.update(
-                    "INSERT INTO streak_day (reader_id, streak_date, created_at, manual) VALUES (?, ?, ?, ?)",
-                    readerId,
-                    Date.valueOf(date),
-                    Timestamp.from(Instant.now()),
-                    manual);
-        }
+    public void recordReadingDay(UUID readerId, LocalDate date) {
+        if (!hasReadingOn(readerId, date)) return;
+        jdbc.update(
+                "INSERT INTO streak_day (reader_id, streak_date, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                readerId,
+                Date.valueOf(date),
+                Timestamp.from(Instant.now()));
     }
 
-    public void unmarkManualDay(UUID readerId, LocalDate date) {
-        if (hasReadingOn(readerId, date)) {
-            jdbc.update(
-                    "UPDATE streak_day SET manual = FALSE WHERE reader_id = ? AND streak_date = ?",
-                    readerId,
-                    Date.valueOf(date));
-        } else {
+    public void removeDerivedDayWithoutReading(UUID readerId, LocalDate date) {
+        if (!hasReadingOn(readerId, date)) {
             jdbc.update(
                     "DELETE FROM streak_day WHERE reader_id = ? AND streak_date = ?",
                     readerId,
@@ -166,18 +149,9 @@ public class GamificationRepository {
         }
     }
 
-    public void removeDerivedDayWithoutReading(UUID readerId, LocalDate date) {
-        if (!hasReadingOn(readerId, date)) {
-            jdbc.update(
-                    "DELETE FROM streak_day WHERE reader_id = ? AND streak_date = ? AND manual = FALSE",
-                    readerId,
-                    Date.valueOf(date));
-        }
-    }
-
     public boolean hasReadingOn(UUID readerId, LocalDate date) {
         return exists(
-                "SELECT COUNT(*) FROM reading_activity WHERE reader_id = ? AND occurred_on = ?",
+                "SELECT COUNT(*) FROM reading_activity WHERE reader_id = ? AND occurred_on = ? AND action_type = 'PROGRESS' AND (pages_read > 0 OR minutes_read > 0)",
                 readerId,
                 Date.valueOf(date));
     }

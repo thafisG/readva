@@ -4,10 +4,8 @@ import com.readva.api.auth.application.ReaderAccessService;
 import com.readva.api.gamification.application.GamificationService;
 import com.readva.api.gamification.domain.GamificationEventType;
 import jakarta.validation.Valid;
-import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,24 +50,6 @@ public class GamificationController {
             Authentication authentication) {
         requireOwner(readerId, authentication);
         return ReaderGamificationResponse.from(service.importState(readerId, request.toCommand()));
-    }
-
-    @PutMapping("/streak-days/{date}")
-    public ReaderGamificationResponse markDay(
-            @PathVariable UUID readerId,
-            @PathVariable LocalDate date,
-            Authentication authentication) {
-        requireOwner(readerId, authentication);
-        return ReaderGamificationResponse.from(service.markDay(readerId, date));
-    }
-
-    @DeleteMapping("/streak-days/{date}")
-    public ReaderGamificationResponse unmarkDay(
-            @PathVariable UUID readerId,
-            @PathVariable LocalDate date,
-            Authentication authentication) {
-        requireOwner(readerId, authentication);
-        return ReaderGamificationResponse.from(service.unmarkDay(readerId, date));
     }
 
     @PostMapping("/events")

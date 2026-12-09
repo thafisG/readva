@@ -189,7 +189,6 @@ export class ChallengesService {
             goals: this.readingGoals(user.email),
             timeZone: this.browserTimeZone(),
             totalXp: this.totalXp(),
-            markedDays: this.readingStreak.getMarkedDays(),
             missionHistory: this.missionHistoryState(),
             unseenMissionKeys: this.unseenMissionKeysState(),
             achievementIds: this.achievementState()

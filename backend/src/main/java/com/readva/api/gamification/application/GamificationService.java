@@ -69,8 +69,7 @@ public class GamificationService {
         repository.saveGoals(readerId, goals);
         repository.updateTimeZone(readerId, timeZone);
 
-        safeDates(command.markedDays(), 4_000)
-                .forEach(date -> repository.markDay(readerId, date, true));
+        // Legacy markedDays are intentionally ignored: only server-side reading records count.
         Set<String> unseen = new HashSet<>(safeStrings(command.unseenMissionKeys(), 500, 140));
         Map<LocalDate, List<String>> history =
                 command.missionHistory() == null ? Map.of() : command.missionHistory();
@@ -86,27 +85,14 @@ public class GamificationService {
         repository.setTotalXpAtLeast(readerId, Math.max(0, command.totalXp()));
 
         safeStrings(command.achievementIds(), 100, 120).stream()
-                .filter(ACHIEVEMENT_IDS::contains)
+                .filter(id -> ACHIEVEMENT_IDS.contains(id)
+                        && !id.equals("streak-7")
+                        && !id.equals("streak-30"))
                 .forEach(id -> repository.unlockAchievement(readerId, id));
         safeStrings(command.rewardedBookIds(), 2_000, 160)
                 .forEach(id -> repository.rewardBook(readerId, id));
         ensureDerivedAchievements(readerId);
         repository.markLocalMigrationCompleted(readerId);
-        return snapshot(readerId);
-    }
-
-    @Transactional
-    public ReaderGamificationState markDay(UUID readerId, LocalDate date) {
-        readerAccountService.findById(readerId);
-        repository.markDay(readerId, requireDate(date), true);
-        ensureStreakAchievements(readerId);
-        return snapshot(readerId);
-    }
-
-    @Transactional
-    public ReaderGamificationState unmarkDay(UUID readerId, LocalDate date) {
-        readerAccountService.findById(readerId);
-        repository.unmarkManualDay(readerId, requireDate(date));
         return snapshot(readerId);
     }
 
@@ -154,7 +140,7 @@ public class GamificationService {
     @Transactional
     public void reconcileDate(UUID readerId, LocalDate date) {
         if (repository.hasReadingOn(readerId, date)) {
-            repository.markDay(readerId, date, false);
+            repository.recordReadingDay(readerId, date);
             DailyReadingTotals totals = repository.readingTotals(readerId, date);
             for (DailyMissionDefinition mission : DailyMissionDefinition.forDate(date)) {
                 if (mission.progress(totals, repository.missionCompleted(readerId, mission.id(), date))
@@ -336,11 +322,4 @@ public class GamificationService {
                 .toList();
     }
 
-    private List<LocalDate> safeDates(List<LocalDate> values, int maxItems) {
-        if (values == null) return List.of();
-        if (values.size() > maxItems) {
-            throw new InvalidRequestException("A importação de dias ativos excede o limite permitido.");
-        }
-        return values.stream().distinct().sorted().toList();
-    }
 }

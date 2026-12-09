@@ -1,13 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  computed,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import type { OnChanges, OnDestroy, OnInit } from '@angular/core';
 
 const BOOK_FRAMES = [
   '/assets/loading-book/frame-closed-start.png',

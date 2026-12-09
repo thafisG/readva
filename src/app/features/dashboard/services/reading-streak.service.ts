@@ -1,11 +1,9 @@
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import { calculateStreak, localDateKey } from '../../../core/domain/gamification.rules';
 import type { ReadingActivity } from '../../../core/models/activity.model';
 import { STORAGE_KEYS } from '../../../core/storage/storage.keys';
 import { StorageService } from '../../../core/storage/storage.service';
 import { AuthService } from './auth.service';
-import { ReaderGamificationApiService } from './reader-gamification-api.service';
 
 interface StreakState {
   markedDays: string[];
@@ -15,7 +13,6 @@ interface StreakState {
 export class ReadingStreakService {
   private readonly auth = inject(AuthService);
   private readonly storage = inject(StorageService);
-  private readonly api = inject(ReaderGamificationApiService);
   private readonly markedDaysState = signal<string[]>([]);
 
   readonly markedDays = this.markedDaysState.asReadonly();
@@ -29,24 +26,6 @@ export class ReadingStreakService {
 
   getMarkedDays(): string[] {
     return [...this.markedDaysState()];
-  }
-
-  toggleToday(): { marked: boolean; streak: number } {
-    const today = localDateKey(new Date());
-    const days = this.getMarkedDays();
-    const marked = !days.includes(today);
-    const updated = marked ? [...days, today] : days.filter((day) => day !== today);
-    this.save(updated);
-    const readerId = this.auth.currentUser()?.id;
-    if (readerId) {
-      const request = marked
-        ? this.api.markDay(readerId, today)
-        : this.api.unmarkDay(readerId, today);
-      void firstValueFrom(request)
-        .then((state) => this.replaceFromServer(state.markedDays))
-        .catch(() => undefined);
-    }
-    return { marked, streak: calculateStreak(updated) };
   }
 
   currentStreak(): number {
@@ -80,13 +59,21 @@ export class ReadingStreakService {
       [`@readva:activities:${email}`],
     );
     const activityDays = activities.flatMap((activity) => {
+      if (
+        activity.actionType !== 'progress' ||
+        (Number(activity.pagesRead) <= 0 && Number(activity.minutesRead) <= 0)
+      ) {
+        return [];
+      }
       if (activity.occurredOn && /^\d{4}-\d{2}-\d{2}$/.test(activity.occurredOn)) {
         return [activity.occurredOn];
       }
       const date = new Date(activity.createdAt || activity.timestamp);
       return Number.isNaN(date.getTime()) ? [] : [localDateKey(date)];
     });
-    const reconciledDays = [...new Set([...storedDays, ...activityDays])].sort();
+    // Saved day flags are legacy state and may have come from manual marking.
+    // Rebuild the streak only from persisted reading sessions.
+    const reconciledDays = [...new Set(activityDays)].sort();
 
     this.markedDaysState.set(reconciledDays);
     if (!this.sameDays(storedDays, reconciledDays)) {

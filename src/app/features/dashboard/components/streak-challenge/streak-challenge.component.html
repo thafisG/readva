@@ -19,12 +19,7 @@
       </div>
     </div>
 
-    <div
-      class="fire-row"
-      (click)="toggleToday()"
-      [class.marked]="todayMarked()"
-      title="{{ todayMarked() ? 'Clique para desmarcar' : 'Marcar hoje como lido' }}"
-    >
+    <div class="fire-row" [class.marked]="todayMarked()">
       <div>
         <div class="fire-num">{{ streakCount() }}</div>
         <div class="fire-label">{{ streakCount() === 1 ? 'dia seguido' : 'dias seguidos' }}</div>

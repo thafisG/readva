@@ -31,7 +31,6 @@ describe('ReaderGamificationApiService', () => {
         goals: { dailyMinutes: 45, monthlyBooks: 3 },
         timeZone: 'America/Fortaleza',
         totalXp: 80,
-        markedDays: ['2026-08-20'],
         missionHistory: { '2026-08-20': ['read-pages'] },
         unseenMissionKeys: ['2026-08-20:read-pages'],
         achievementIds: ['first-mission'],
@@ -49,16 +48,11 @@ describe('ReaderGamificationApiService', () => {
     request.flush({});
   });
 
-  it('persists goal and streak changes', () => {
+  it('persists reading goals', () => {
     service.saveGoals('reader-1', { dailyMinutes: 30, monthlyBooks: 2 }, 'UTC').subscribe();
     const goals = http.expectOne('/api/readers/reader-1/gamification/goals');
     expect(goals.request.method).toBe('PUT');
     expect(goals.request.body).toEqual({ dailyMinutes: 30, monthlyBooks: 2, timeZone: 'UTC' });
     goals.flush({});
-
-    service.markDay('reader-1', '2026-08-20').subscribe();
-    const streak = http.expectOne('/api/readers/reader-1/gamification/streak-days/2026-08-20');
-    expect(streak.request.method).toBe('PUT');
-    streak.flush({});
   });
 });
