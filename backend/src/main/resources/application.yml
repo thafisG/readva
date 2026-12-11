@@ -32,6 +32,6 @@ readva:
       webhook-secret: ${MP_WEBHOOK_SECRET:}
       amount: ${BILLING_PLUS_AMOUNT:0}
       currency: BRL
-      reason: Readva Plus mensal
+      reason: Readva Plus
       back-url: ${BILLING_BACK_URL:}
       webhook-url: ${BILLING_WEBHOOK_URL:}

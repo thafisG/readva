@@ -9,6 +9,16 @@ export interface SubscriptionAccess {
   checkoutAvailable: boolean;
   monthlyAmount: number;
   currency: string;
+  billingCycles: BillingCycleOffer[];
+}
+
+export type BillingCycleCode = 'MONTHLY' | 'QUARTERLY' | 'SEMIANNUAL' | 'ANNUAL';
+
+export interface BillingCycleOffer {
+  code: BillingCycleCode;
+  months: number;
+  label: string;
+  totalAmount: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -19,10 +29,10 @@ export class SubscriptionApiService {
     return firstValueFrom(this.http.get<SubscriptionAccess>(this.url(readerId)));
   }
 
-  async startCheckout(readerId: string): Promise<string> {
+  async startCheckout(readerId: string, billingCycle: BillingCycleCode): Promise<string> {
     await firstValueFrom(this.http.get('/api/auth/csrf'));
     const response = await firstValueFrom(
-      this.http.post<{ checkoutUrl: string }>(`${this.url(readerId)}/checkout`, {}),
+      this.http.post<{ checkoutUrl: string }>(`${this.url(readerId)}/checkout`, { billingCycle }),
     );
     return response.checkoutUrl;
   }

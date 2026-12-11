@@ -17,7 +17,7 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 - busca de livros e capas em catálogos externos;
 - registro de páginas, minutos, conclusão e biblioteca pessoal;
 - card de leitura em formato Story (1080 × 1920), com livro, páginas, tempo, ofensiva, Moka e compartilhamento opcional;
-- plano Readva Plus com assinatura mensal pelo Mercado Pago e opção de Pix no checkout quando habilitada pelo provedor;
+- plano Readva Plus com assinatura pelo Mercado Pago (mensal, trimestral, semestral ou anual) e opção de Pix no checkout quando habilitada pelo provedor;
 - cronômetro de leitura minimizável com confirmação antes de descartar o progresso;
 - diário privado de leitura e comunidade social com usuários reais;
 - descoberta por @usuário, seguidores persistidos, curtidas e comentários;

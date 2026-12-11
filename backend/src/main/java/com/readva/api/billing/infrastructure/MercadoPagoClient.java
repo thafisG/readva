@@ -1,6 +1,7 @@
 package com.readva.api.billing.infrastructure;
 
 import com.readva.api.billing.application.SubscriptionPaymentProvider;
+import com.readva.api.billing.domain.BillingCycle;
 import com.readva.api.billing.domain.ProviderSubscriptionState;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -66,15 +67,15 @@ public class MercadoPagoClient implements SubscriptionPaymentProvider {
     }
 
     @Override
-    public CheckoutSession createCheckout(UUID readerId, String payerEmail) {
+    public CheckoutSession createCheckout(UUID readerId, String payerEmail, BillingCycle billingCycle) {
         Map<String, Object> autoRecurring = new LinkedHashMap<>();
-        autoRecurring.put("frequency", 1);
+        autoRecurring.put("frequency", billingCycle.months());
         autoRecurring.put("frequency_type", "months");
-        autoRecurring.put("transaction_amount", config.amount());
+        autoRecurring.put("transaction_amount", billingCycle.amountFor(config.amount()));
         autoRecurring.put("currency_id", config.currency());
 
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("reason", config.reason());
+        body.put("reason", config.reason() + " · " + billingCycle.label());
         body.put("external_reference", readerId.toString());
         body.put("payer_email", payerEmail);
         body.put("back_url", config.backUrl());

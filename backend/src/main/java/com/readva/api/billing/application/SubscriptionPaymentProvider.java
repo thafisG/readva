@@ -1,6 +1,7 @@
 package com.readva.api.billing.application;
 
 import com.readva.api.billing.domain.ProviderSubscriptionState;
+import com.readva.api.billing.domain.BillingCycle;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -8,7 +9,7 @@ import java.util.UUID;
 public interface SubscriptionPaymentProvider {
     String name();
 
-    CheckoutSession createCheckout(UUID readerId, String payerEmail);
+    CheckoutSession createCheckout(UUID readerId, String payerEmail, BillingCycle billingCycle);
 
     Optional<ProviderSubscriptionState> fetchSubscription(String providerSubscriptionId);
 

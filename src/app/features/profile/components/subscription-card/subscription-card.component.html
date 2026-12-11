@@ -12,7 +12,23 @@
           }}
         </p>
         @if (!plan.premium) {
-          <p class="plan-price">{{ monthlyPrice() }} por mês · pagamento pelo Mercado Pago</p>
+          @if (selectedOffer(); as offer) {
+            <label class="billing-cycle-label" for="subscription-billing-cycle">Frequência</label>
+            <select
+              id="subscription-billing-cycle"
+              [value]="selectedBillingCycle()"
+              (change)="onBillingCycleChange($event)"
+            >
+              @for (cycle of plan.billingCycles; track cycle.code) {
+                <option [value]="cycle.code">
+                  {{ cycle.label }} · {{ formatPrice(cycle.totalAmount) }}
+                </option>
+              }
+            </select>
+            <p class="plan-price">
+              {{ formatPrice(offer.totalAmount) }} por período · Mercado Pago
+            </p>
+          }
           <p class="payment-methods">Pix e outros meios disponíveis no checkout.</p>
         }
         @if (checkingPayment()) {
@@ -21,7 +37,7 @@
       </div>
       @if (!plan.premium) {
         <button type="button" [disabled]="busy()" (click)="checkout()">
-          {{ busy() ? 'Abrindo…' : 'Assinar o Plus' }}
+          {{ busy() ? 'Abrindo…' : 'Assinar ' + (selectedOffer()?.label ?? 'o Plus') }}
         </button>
       }
     </section>

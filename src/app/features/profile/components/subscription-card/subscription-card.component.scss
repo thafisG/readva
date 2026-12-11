@@ -37,6 +37,25 @@
   color: #514238;
   font-weight: 700;
 }
+.billing-cycle-label {
+  margin-top: 8px;
+  color: #806a59;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+select {
+  width: min(100%, 300px);
+  padding: 9px 12px;
+  border: 1px solid #e2d4c4;
+  border-radius: 12px;
+  background: #fffdfb;
+  color: #514238;
+  font: inherit;
+}
+select:focus-visible {
+  outline: 3px solid #8b6ab8;
+  outline-offset: 2px;
+}
 .plan-card .payment-methods {
   color: #8a7565;
   font-size: 0.76rem;
