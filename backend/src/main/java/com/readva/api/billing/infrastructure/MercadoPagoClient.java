@@ -52,11 +52,11 @@ public class MercadoPagoClient implements SubscriptionPaymentProvider {
 
     private void requireConfigured() {
         if (isBlank(config.accessToken()) || isBlank(config.webhookSecret())
-                || isBlank(config.backUrl())
+                || isBlank(config.backUrl()) || isBlank(config.webhookUrl())
                 || config.amount() == null || config.amount().signum() <= 0) {
             throw new IllegalStateException(
                     "readva.billing.enabled=true exige MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, "
-                            + "BILLING_BACK_URL e BILLING_PLUS_AMOUNT > 0.");
+                            + "BILLING_BACK_URL, BILLING_WEBHOOK_URL e BILLING_PLUS_AMOUNT > 0.");
         }
     }
 
@@ -78,6 +78,7 @@ public class MercadoPagoClient implements SubscriptionPaymentProvider {
         body.put("external_reference", readerId.toString());
         body.put("payer_email", payerEmail);
         body.put("back_url", config.backUrl());
+        body.put("notification_url", config.webhookUrl());
         body.put("status", "pending");
         body.put("auto_recurring", autoRecurring);
 
@@ -123,13 +124,25 @@ public class MercadoPagoClient implements SubscriptionPaymentProvider {
     }
 
     @Override
-    public Optional<String> resolveSubscriptionIdFromPayment(String authorizedPaymentId) {
+    public Optional<AuthorizedPayment> fetchAuthorizedPayment(String authorizedPaymentId) {
         try {
             Map<String, Object> response = http.get()
                     .uri("/authorized_payments/{id}", authorizedPaymentId)
                     .retrieve()
                     .body(MAP_TYPE);
-            return Optional.ofNullable(text(response, "preapproval_id"));
+            if (response == null) {
+                return Optional.empty();
+            }
+            Object paymentValue = response.get("payment");
+            String paymentStatus = null;
+            if (paymentValue instanceof Map<?, ?> payment) {
+                Object status = payment.get("status");
+                paymentStatus = status == null ? null : status.toString();
+            }
+            return Optional.of(new AuthorizedPayment(
+                    text(response, "preapproval_id"),
+                    text(response, "external_reference"),
+                    paymentStatus));
         } catch (HttpClientErrorException.NotFound notFound) {
             return Optional.empty();
         }

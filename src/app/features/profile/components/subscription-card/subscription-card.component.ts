@@ -18,6 +18,7 @@ export class SubscriptionCardComponent {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly checkingPayment = signal(false);
+  readonly monthlyPrice = signal('');
   private readonly api = inject(SubscriptionApiService);
   private readonly route = inject(ActivatedRoute);
 
@@ -43,7 +44,14 @@ export class SubscriptionCardComponent {
 
   async load(): Promise<void> {
     try {
-      this.access.set(await this.api.getAccess(this.readerId()));
+      const access = await this.api.getAccess(this.readerId());
+      this.access.set(access);
+      this.monthlyPrice.set(
+        new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: access.currency || 'BRL',
+        }).format(access.monthlyAmount),
+      );
     } catch {
       this.access.set(null);
     }

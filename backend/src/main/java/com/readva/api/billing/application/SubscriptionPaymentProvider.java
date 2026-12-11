@@ -12,9 +12,15 @@ public interface SubscriptionPaymentProvider {
 
     Optional<ProviderSubscriptionState> fetchSubscription(String providerSubscriptionId);
 
-    Optional<String> resolveSubscriptionIdFromPayment(String authorizedPaymentId);
+    Optional<AuthorizedPayment> fetchAuthorizedPayment(String authorizedPaymentId);
 
     boolean isValidWebhookSignature(String signatureHeader, String requestId, String dataId);
 
     record CheckoutSession(String providerSubscriptionId, String checkoutUrl) {}
+
+    record AuthorizedPayment(String subscriptionId, String externalReference, String paymentStatus) {
+        public boolean isApproved() {
+            return "approved".equalsIgnoreCase(paymentStatus);
+        }
+    }
 }

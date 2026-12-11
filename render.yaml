@@ -20,3 +20,15 @@ services:
         sync: false
       - key: DATABASE_PASSWORD
         sync: false
+      - key: BILLING_ENABLED
+        value: 'false'
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: BILLING_PLUS_AMOUNT
+        sync: false
+      - key: BILLING_BACK_URL
+        sync: false
+      - key: BILLING_WEBHOOK_URL
+        sync: false

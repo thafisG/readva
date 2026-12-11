@@ -3,6 +3,7 @@ package com.readva.api.billing.application;
 import com.readva.api.billing.domain.ReaderSubscription;
 import com.readva.api.billing.infrastructure.ReaderSubscriptionRepository;
 import com.readva.api.billing.infrastructure.BillingProperties;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -22,23 +23,33 @@ public class SubscriptionAccessService {
     public SubscriptionAccess getAccess(UUID readerId) {
         return repository.findById(readerId)
                 .map(this::toAccess)
-                .orElseGet(() -> SubscriptionAccess.free(properties.enabled()));
+                .orElseGet(() -> SubscriptionAccess.free(properties));
     }
 
     private SubscriptionAccess toAccess(ReaderSubscription subscription) {
         // PLUS enquanto ativa, ou cancelada mas dentro do período já pago.
         return subscription.grantsAccessAt(Instant.now())
-                ? SubscriptionAccess.plus(subscription.getCurrentPeriodEndsAt(), properties.enabled())
-                : SubscriptionAccess.free(properties.enabled());
+                ? SubscriptionAccess.plus(subscription.getCurrentPeriodEndsAt(), properties)
+                : SubscriptionAccess.free(properties);
     }
 
-    public record SubscriptionAccess(String plan, boolean premium, Instant validUntil, boolean checkoutAvailable) {
-        static SubscriptionAccess free(boolean checkoutAvailable) {
-            return new SubscriptionAccess("FREE", false, null, checkoutAvailable);
+    public record SubscriptionAccess(
+            String plan,
+            boolean premium,
+            Instant validUntil,
+            boolean checkoutAvailable,
+            BigDecimal monthlyAmount,
+            String currency) {
+        static SubscriptionAccess free(BillingProperties properties) {
+            return new SubscriptionAccess(
+                    "FREE", false, null, properties.enabled(),
+                    properties.mercadoPago().amount(), properties.mercadoPago().currency());
         }
 
-        static SubscriptionAccess plus(Instant validUntil, boolean checkoutAvailable) {
-            return new SubscriptionAccess("PLUS", true, validUntil, checkoutAvailable);
+        static SubscriptionAccess plus(Instant validUntil, BillingProperties properties) {
+            return new SubscriptionAccess(
+                    "PLUS", true, validUntil, properties.enabled(),
+                    properties.mercadoPago().amount(), properties.mercadoPago().currency());
         }
     }
 }

@@ -7,6 +7,8 @@ export interface SubscriptionAccess {
   premium: boolean;
   validUntil: string | null;
   checkoutAvailable: boolean;
+  monthlyAmount: number;
+  currency: string;
 }
 
 @Injectable({ providedIn: 'root' })

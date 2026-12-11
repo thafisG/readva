@@ -11,13 +11,17 @@
               : 'Sua leitura, metas e comunidade continuam gratuitas.'
           }}
         </p>
+        @if (!plan.premium) {
+          <p class="plan-price">{{ monthlyPrice() }} por mês · pagamento pelo Mercado Pago</p>
+          <p class="payment-methods">Pix e outros meios disponíveis no checkout.</p>
+        }
         @if (checkingPayment()) {
           <p role="status">Confirmando sua assinatura com segurança…</p>
         }
       </div>
       @if (!plan.premium) {
         <button type="button" [disabled]="busy()" (click)="checkout()">
-          {{ busy() ? 'Abrindo…' : 'Conhecer o Plus' }}
+          {{ busy() ? 'Abrindo…' : 'Assinar o Plus' }}
         </button>
       }
     </section>

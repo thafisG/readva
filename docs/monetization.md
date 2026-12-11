@@ -41,16 +41,22 @@ Enquanto pagamentos e direitos de assinatura não estiverem implementados, não 
 - ativar ou renovar benefícios por webhook validado do processador de pagamento;
 - tratar cancelamento, reembolso e falha de cobrança sem apagar livros, leituras ou publicações.
 
-### Base de assinatura implementada
+### Integração de pagamento
 
-A migração V13 cria `reader_subscription`, e `GET /api/readers/{readerId}/subscription` retorna o plano da própria conta após validação de propriedade. O checkout do Mercado Pago e o webhook ficam desativados por padrão (`BILLING_ENABLED=false`). Para habilitar sandbox, configure no Render `BILLING_ENABLED=true`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `BILLING_PLUS_AMOUNT` e `BILLING_BACK_URL`; não coloque credenciais no repositório. A migração V14 registra idempotência dos eventos. O webhook valida HMAC e busca o estado atual no provedor antes de atualizar a assinatura. O cliente não pode ativar o plano. Antes de produção, validar no sandbox se uma assinatura autorizada já representa pagamento aprovado, além de cancelamento, renovação, reembolso e chargeback.
+A migração V13 cria `reader_subscription`; `GET /api/readers/{readerId}/subscription` retorna o acesso da conta, preço mensal configurado e disponibilidade do checkout. O botão **Assinar o Plus** abre o checkout hospedado do Mercado Pago. A pessoa escolhe entre os meios habilitados para a conta, incluindo Pix quando disponível. Esta é uma assinatura mensal recorrente; o meio de pagamento e as regras de renovação são apresentados pelo próprio Mercado Pago.
+
+O checkout e webhook ficam desligados por padrão (`BILLING_ENABLED=false`). Ative primeiro em sandbox. No Render, configure `BILLING_ENABLED=true`, `MP_ACCESS_TOKEN` (credencial de teste), `MP_WEBHOOK_SECRET`, `BILLING_PLUS_AMOUNT`, `BILLING_BACK_URL` (por exemplo, `https://readva.vercel.app/perfil?checkout=return`) e `BILLING_WEBHOOK_URL` (URL HTTPS pública terminada em `/api/webhooks/mercadopago`). A URL de notificação é enviada ao criar cada assinatura. Nunca coloque credenciais no repositório ou no frontend.
+
+A migração V14 registra idempotência dos eventos. O webhook valida HMAC, consulta a fatura e a assinatura diretamente no Mercado Pago e verifica se a referência corresponde à conta que iniciou o checkout. **A autorização da assinatura, sozinha, não ativa o Plus**: o acesso só é concedido depois que o Mercado Pago confirma uma fatura com pagamento `approved`. Um Pix pendente não libera recursos. Cancelamentos e pausas recebidos por webhook atualizam o acesso; após cancelamento, o período já pago continua válido.
+
+Antes de ativar cobrança real, teste no sandbox: pagamento Pix aprovado, Pix pendente/expirado, assinatura criada sem pagamento, renovação, cancelamento e pausa. Reembolsos e chargebacks ainda precisam de tratamento dedicado antes de cobrar usuários reais. O app ainda não oferece cancelamento dentro do perfil.
 
 ## Ordem de entrega
 
 1. Construir a curadoria avançada e medir se as pessoas usam as recomendações básicas.
 2. Adicionar uma cota gratuita no backend e uma explicação discreta de quantas curadorias restam.
-3. Testar interesse por uma tela informativa de Plus, sem cobrança, antes de escolher preço ou processador.
-4. Só então integrar pagamentos, validar webhooks e ativar o acesso Plus.
+3. Testar credenciais de sandbox, pagamento Pix e webhooks antes de habilitar cobranças de produção.
+4. Definir o preço final após testar interesse e custos do processador.
 
 ## Referência de produto
 

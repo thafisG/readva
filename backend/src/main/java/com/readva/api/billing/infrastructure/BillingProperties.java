@@ -14,5 +14,6 @@ public record BillingProperties(boolean enabled, @DefaultValue MercadoPago merca
             @DefaultValue("0") BigDecimal amount,
             @DefaultValue("BRL") String currency,
             @DefaultValue("Readva Plus") String reason,
-            String backUrl) {}
+            String backUrl,
+            String webhookUrl) {}
 }
