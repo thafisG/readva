@@ -1,63 +1,50 @@
-# Readva Plus: proposta freemium
+# Readva Plus
 
 ## Promessa
 
-**A leitura continua livre. O Plus ajuda a descobrir o próximo livro e a entender melhor o próprio ritmo.**
+O Readva continua gratuito para ler, registrar progresso, acompanhar metas e participar da comunidade. O Plus vende personalização e mais espaço para ler em grupo; não bloqueia o hábito central.
 
-A assinatura deve parecer uma extensão natural do Readva. Não vamos limitar o registro de sessões, o cronômetro, as metas, os clubes nem a participação na comunidade: essas ações mantêm o hábito e fazem a rede crescer.
+## Plano gratuito
 
-## O que fica grátis
+- livros, sessões e cronômetro sem limite;
+- metas, desafios, ofensiva e estatísticas básicas;
+- perfil, nome e @usuário;
+- feed, publicações, curtidas e comentários;
+- criar ou participar de até **3 clubes no total**;
+- avatar padrão.
 
-- biblioteca, sessões e cronômetro de leitura sem limite;
-- metas, ofensiva, missões básicas e estatísticas do mês;
-- perfil e criação de @usuário;
-- seguir leitores, publicar leituras, curtir e comentar;
-- participar e criar clubes de leitura;
-- recomendações básicas de livros;
-- card Readva padrão para compartilhar uma leitura.
+## Readva Plus
 
-## O que pode ser exclusivo do Plus
+- criar e participar de mais de 3 clubes;
+- personalizar o avatar;
+- retrospectiva completa do mês;
+- recomendações da semana baseadas nas leituras compartilhadas por pessoas que o leitor segue.
 
-- **Moka Curadoria:** mais sugestões com filtros por humor, tempo disponível, tamanho e objetivo de leitura, além de explicar por que cada título combina com a pessoa;
-- **Próxima leitura:** uma fila personalizada que monta uma sequência de livros a partir de metas e do histórico, com alternativas quando a pessoa troca de ideia;
-- **Mapa de leitura:** tendências por período, gêneros que a pessoa explora, ritmo e comparações com o próprio histórico;
-- **Cards especiais:** temas visuais extras para compartilhar progresso e conquistas.
+O limite de clubes é validado no backend ao criar um clube e ao aceitar um convite. A API conta todas as participações do leitor. A quarta ação de criação/entrada de quem está no plano gratuito recebe `403`, com uma explicação; os clubes já existentes continuam acessíveis. O frontend mostra a mesma regra antes da ação.
 
-São benefícios que ampliam personalização e expressão. Nenhum deles deve esconder o progresso da pessoa ou impedir que ela leia com amigos.
+A personalização do avatar aparece como recurso Plus no perfil. O backend permite salvar alterações apenas quando a assinatura concede acesso; edições de nome, bio e @ continuam gratuitas. A verificação compara o avatar enviado com o atual para que salvar o perfil sem alterá-lo continue funcionando.
 
-## Limite e apresentação
+A retrospectiva completa e as recomendações têm uma prévia visível. Ao pedir acesso, o perfil ou a página de recomendações abre uma modal contextual explicando o benefício e levando ao plano. Recomendações usam publicações reais dos últimos sete dias, agregadas por título e autor. A recomendação não inventa leitores nem depoimentos; sem publicações recentes de pessoas seguidas, a página mostra como encontrar leitores.
 
-Na primeira versão paga, manter a recomendação básica sempre acessível e oferecer **cinco curadorias personalizadas por semana** no plano gratuito. O contador deve ser renovado pelo servidor, no início da semana da conta, e nunca pelo relógio do dispositivo. O Plus remove esse limite e inclui os filtros avançados.
+## Pagamento
 
-O convite para o Plus aparece quando a pessoa pede outra curadoria após usar a cota. A interface mostra quantas ainda restam e permite continuar usando o Readva sem abrir uma modal obrigatória. Não colocar avisos durante o cronômetro, ao registrar leitura, ao completar metas ou no meio de um clube.
+A regra de produto definida é **um plano anual via Pix, sem boleto e sem renovação automática**. O preço regular é R$ 300,00 por ano e a oferta de lançamento é R$ 249,90 por ano. Como ainda não foi definida uma data real para o fim da oferta, a interface não exibe contagem regressiva. Não reinicie nem simule prazos; só mostre um contador quando houver uma data de encerramento verdadeira. A pessoa pede as condições pelo formulário e o Readva libera o Plus manualmente após confirmar o pagamento. A aplicação não deve habilitar acesso só porque a pessoa clicou em “Quero ser Plus” ou enviou um comprovante.
 
-Enquanto pagamentos e direitos de assinatura não estiverem implementados, não mostrar preço, não bloquear recursos e não afirmar que a pessoa assinou. A tela de upgrade só deve ser ativada quando a API puder consultar e validar a assinatura.
+O perfil `/plus` explica os benefícios e só mostra o formulário depois que a pessoa escolhe “Quero ser Plus”. O pedido autenticado inclui nome, e-mail de contato, CPF e confirmação de que deseja receber as condições e o contrato para avaliar. O CPF é validado e enviado apenas no e-mail interno da solicitação para identificar o pedido e prevenir fraude; a interface não revela o endereço que recebe as solicitações. No Render, `PLUS_CONTACT_EMAIL` precisa guardar o endereço privado de recebimento, além do SMTP (`MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM`). O e-mail tem assunto `PLANO PLUS READVA` e resume os benefícios e as condições: 12 meses por R$ 249,90 na oferta de lançamento (valor regular R$ 300,00), Pix manual, sem boleto ou renovação automática. O processo é manual: enviar condições/contrato, aguardar a confirmação explícita, enviar a chave Pix e ativar o Plus no banco somente após confirmar o pagamento. A solicitação não é um aceite contratual, pagamento nem ativação. `BILLING_ENABLED` permanece `false`; não há endpoint de autoativação para o usuário. Não habilite o checkout antigo do Mercado Pago: a integração antiga está desativada e não corresponde ao fluxo Pix manual escolhido.
 
-## Preparação técnica para cobrança
+O [modelo de e-mail com as condições anuais](plus-annual-terms-email-template.md) pede que a equipe aguarde a confirmação expressa antes de enviar a chave. Ele contém campos do fornecedor que precisam ser completados antes de usar o texto como contrato.
 
-- guardar o plano e a validade da assinatura no backend, nunca confiar em um `isPremium` no navegador;
-- verificar permissões no servidor antes de consumir cotas ou devolver recursos Plus;
-- registrar a cota semanal de curadoria por conta e tornar as chamadas idempotentes;
-- ativar ou renovar benefícios por webhook validado do processador de pagamento;
-- tratar cancelamento, reembolso e falha de cobrança sem apagar livros, leituras ou publicações.
+## Fonte de autorização
 
-### Integração de pagamento
+- o estado e a validade da assinatura vivem no backend, nunca em um `isPremium` do navegador;
+- `SubscriptionAccessService` decide se a conta tem Plus ativo;
+- ações pagas verificam o estado no backend antes de persistir;
+- expiração remove o acesso pago, sem apagar livros, progresso, clubes ou publicações;
+- a ativação manual deverá guardar quem aprovou e até quando o Plus vale.
 
-A migração V13 cria `reader_subscription`; `GET /api/readers/{readerId}/subscription` retorna o acesso da conta, preço mensal configurado e disponibilidade do checkout. O botão **Assinar Plus** oferece cobrança mensal, a cada 3 meses, a cada 6 meses ou anual. O total de cada período é calculado pelo preço mensal configurado (`BILLING_PLUS_AMOUNT`) multiplicado pela quantidade de meses; não há desconto automático entre os ciclos. O checkout hospedado do Mercado Pago permite escolher entre os meios habilitados para a conta, incluindo Pix quando disponível. A assinatura renova no ciclo escolhido; o meio de pagamento e as regras de renovação são apresentados pelo próprio Mercado Pago.
+## Próxima implementação de pagamento
 
-O checkout e webhook ficam desligados por padrão (`BILLING_ENABLED=false`). Ative primeiro em sandbox. No Render, configure `BILLING_ENABLED=true`, `MP_ACCESS_TOKEN` (credencial de teste), `MP_WEBHOOK_SECRET`, `BILLING_PLUS_AMOUNT`, `BILLING_BACK_URL` (por exemplo, `https://readva.vercel.app/perfil?checkout=return`) e `BILLING_WEBHOOK_URL` (URL HTTPS pública terminada em `/api/webhooks/mercadopago`). A URL de notificação é enviada ao criar cada assinatura. Nunca coloque credenciais no repositório ou no frontend.
-
-A migração V14 registra idempotência dos eventos. O webhook valida HMAC, consulta a fatura e a assinatura diretamente no Mercado Pago e verifica se a referência corresponde à conta que iniciou o checkout. **A autorização da assinatura, sozinha, não ativa o Plus**: o acesso só é concedido depois que o Mercado Pago confirma uma fatura com pagamento `approved`. Um Pix pendente não libera recursos. Cancelamentos e pausas recebidos por webhook atualizam o acesso; após cancelamento, o período já pago continua válido.
-
-Antes de ativar cobrança real, teste no sandbox: pagamento Pix aprovado, Pix pendente/expirado, assinatura criada sem pagamento, renovação, cancelamento e pausa. Reembolsos e chargebacks ainda precisam de tratamento dedicado antes de cobrar usuários reais. O app ainda não oferece cancelamento dentro do perfil.
-
-## Ordem de entrega
-
-1. Construir a curadoria avançada e medir se as pessoas usam as recomendações básicas.
-2. Adicionar uma cota gratuita no backend e uma explicação discreta de quantas curadorias restam.
-3. Testar credenciais de sandbox, pagamento Pix e webhooks antes de habilitar cobranças de produção.
-4. Definir o preço final após testar interesse e custos do processador.
-
-## Referência de produto
-
-O padrão útil do Duolingo é preservar o curso gratuito e cobrar por conveniência e opções adicionais de prática, em vez de vender acesso ao aprendizado central ([descrição oficial dos planos](https://blog.duolingo.com/duolingo-101-how-to-learn-a-language-on-duolingo/)). O Readva pode aplicar a mesma lógica à curadoria e aos insights, mantendo leitura e comunidade abertas. Essa adaptação é uma hipótese de produto e precisa ser validada com leitores do Readva.
+1. configurar um canal de suporte e uma chave Pix sem colocá-los no repositório;
+2. criar um registro de solicitação de pagamento anual e uma tela de confirmação para a pessoa;
+3. criar uma área administrativa protegida para aprovar o pagamento e conceder um ano de Plus;
+4. testar conta gratuita, 3 clubes, bloqueio da 4ª ação, aprovação e expiração antes de ativar em produção.

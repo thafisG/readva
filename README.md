@@ -11,13 +11,16 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 - cadastro e login por e-mail e senha, com sessão validada pelo backend;
 - link de cadastro para quem ainda não tem conta e recuperação de senha por e-mail;
 - primeira leitura disponível sem cadastro: cronômetro, resumo e card; o registro fica local e privado até a pessoa entrar ou criar uma conta;
-- perfil com estatísticas, metas, conquistas e avatar personalizável;
+- perfil com estatísticas, metas e conquistas; personalizar o avatar é um recurso Plus;
 - @usuário público e editável para que leitores encontrem e sigam uns aos outros;
 - avatar no dashboard usado como atalho para o perfil;
 - busca de livros e capas em catálogos externos;
 - registro de páginas, minutos, conclusão e biblioteca pessoal;
 - card de leitura em formato Story (1080 × 1920), com livro, páginas, tempo, ofensiva, Moka e compartilhamento opcional;
-- plano Readva Plus com assinatura pelo Mercado Pago (mensal, trimestral, semestral ou anual) e opção de Pix no checkout quando habilitada pelo provedor;
+- plano gratuito com até 3 clubes; criar ou participar de clubes adicionais e personalizar o avatar exigem Readva Plus;
+- página `/plus` com comparação de planos; o plano anual custa R$ 300,00, com oferta de lançamento por R$ 249,90 via Pix manual, sem boleto ou renovação automática;
+- retrospectiva completa e recomendações da semana aparecem como benefícios Plus; as recomendações usam leituras públicas compartilhadas por pessoas seguidas;
+- a área de recomendações da semana mostra livros compartilhados por leitores seguidos nos últimos sete dias; o plano gratuito pode abrir a área e recebe a explicação do benefício Plus;
 - cronômetro de leitura minimizável com confirmação antes de descartar o progresso;
 - diário privado de leitura e comunidade social com usuários reais;
 - descoberta por @usuário, seguidores persistidos, curtidas e comentários;
@@ -196,15 +199,17 @@ O Angular consome autenticação, biblioteca, histórico de leitura, gamificaç�
 
 ## Rotas do frontend
 
-| Rota          | Tela                                                         |
-| ------------- | ------------------------------------------------------------ |
-| `/`           | Dashboard e jornada de leitura                               |
-| `/biblioteca` | Biblioteca pessoal                                           |
-| `/desafios`   | Missões, XP e conquistas                                     |
-| `/perfil`     | Perfil, estatísticas, metas e avatar                         |
-| `/clubes`     | Clubes privados, plano adaptável e conversa segura           |
-| `/comunidade` | Feed de leituras, descoberta por @usuário e compartilhamento |
-| `/login`      | Login, cadastro e recuperação de senha                       |
+| Rota                  | Tela                                                         |
+| --------------------- | ------------------------------------------------------------ |
+| `/`                   | Dashboard e jornada de leitura                               |
+| `/biblioteca`         | Biblioteca pessoal                                           |
+| `/desafios`           | Missões, XP e conquistas                                     |
+| `/perfil`             | Perfil, estatísticas, metas e plano                          |
+| `/plus`               | Benefícios e instruções do Readva Plus                       |
+| `/plus/recomendacoes` | Livros lidos nesta semana por pessoas seguidas (Plus)        |
+| `/clubes`             | Clubes privados, plano adaptável e conversa segura           |
+| `/comunidade`         | Feed de leituras, descoberta por @usuário e compartilhamento |
+| `/login`              | Login, cadastro e recuperação de senha                       |
 
 As rotas pessoais são protegidas pelo `authGuard`, que valida a sessão no servidor.
 
@@ -269,11 +274,12 @@ Gamificação: leitura/livro → transação de domínio → JDBC + banco → ca
 Perfil: sessão autenticada → API de perfil → JPA/Hibernate → banco → Signal da sessão
 ```
 
-Detalhes adicionais: [arquitetura](docs/architecture.md), [persistência local](docs/storage-schema.md), [acessibilidade](docs/accessibility.md), [proposta freemium](docs/monetization.md) e [backend](backend/README.md).
+Detalhes adicionais: [arquitetura](docs/architecture.md), [persistência local](docs/storage-schema.md), [acessibilidade](docs/accessibility.md), [proposta freemium](docs/monetization.md), [modelo de e-mail das condições anuais](docs/plus-annual-terms-email-template.md) e [backend](backend/README.md).
 
 ## Limitações atuais
 
-- autenticação, biblioteca, atividades, gamificação, perfil, avatar, clubes e comunidade social estão integrados;
+- autenticação, biblioteca, atividades, gamificação, perfil, clubes e comunidade social estão integrados;
+- os limites de clubes e avatar Plus são conferidos no backend; cobrança Pix e aprovação administrativa ainda não estão implementadas e a cobrança segue desativada;
 - a recuperação de senha já está implementada, mas depende das credenciais SMTP no Render para enviar e-mails;
 - cafés e algumas preferências visuais continuam locais;
 - ainda existe cache local por compatibilidade offline e migração incremental;

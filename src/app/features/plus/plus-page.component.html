@@ -1,0 +1,191 @@
+<main class="plus-page">
+  <header class="page-header">
+    <p class="eyebrow">READVA · SEU JEITO DE LER</p>
+    <h1>Um pouco mais de espaço<br /><span>para a sua leitura.</span></h1>
+    <p class="intro">O Readva continua gratuito para ler, registrar e compartilhar.</p>
+  </header>
+
+  @if (loading()) {
+    <p class="status" role="status">Consultando seu plano…</p>
+  } @else if (error()) {
+    <section class="notice" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Tentar novamente</button>
+    </section>
+  } @else if (access(); as plan) {
+    @if (plan.premium) {
+      <p class="active-plan" role="status">✦ Seu Readva Plus está ativo.</p>
+    }
+
+    <section class="plans" aria-label="Comparação de planos">
+      <article class="plan free-plan">
+        <span class="eyebrow">PARA COMEÇAR</span>
+        <h2>Readva gratuito</h2>
+        <p>O essencial para fazer da leitura um hábito.</p>
+        <ul>
+          <li>Ler e registrar sem limite</li>
+          <li>Metas, desafios e ofensiva</li>
+          <li>Compartilhar leituras e participar da comunidade</li>
+          <li>Até 3 clubes de leitura</li>
+        </ul>
+      </article>
+
+      <article class="plan plus-plan">
+        <span class="plus-badge">PLUS</span>
+        <h2>Readva Plus</h2>
+        <p>Mais espaço para personalizar e ler em companhia.</p>
+        <p class="plan-price">
+          <span class="launch-label">OFERTA DE LANÇAMENTO</span>
+          <strong>R$ 259,90</strong>
+          <span>por 12 meses</span>
+          <del>Valor regular: R$ 300,00 ao ano</del>
+        </p>
+        <ul>
+          <li>Todos os recursos gratuitos</li>
+          <li>Criar e participar de mais de 3 clubes</li>
+          <li>Personalizar seu avatar</li>
+          <li>Retrospectiva completa do mês</li>
+          <li>Recomendações da semana com base nas leituras compartilhadas</li>
+        </ul>
+        <button
+          class="submit-button plus-contact-button"
+          type="button"
+          (click)="applicationOpen.set(true)"
+          aria-haspopup="dialog"
+        >
+          @if (plan.premium) {
+            Falar sobre o Plus
+          } @else {
+            Quero ser Plus
+          }
+          · R$ 259,90/ano
+        </button>
+      </article>
+    </section>
+
+    @if (applicationOpen()) {
+      <div class="modal-overlay" (click)="closeApplication()" role="presentation">
+        <section
+          class="application-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="plus-modal-title"
+          cdkTrapFocus
+          [cdkTrapFocusAutoCapture]="true"
+          (click)="$event.stopPropagation()"
+        >
+          <header class="application-modal-header">
+            <div>
+              <p class="eyebrow">READVA PLUS · R$ 259,90/ANO</p>
+              <h2 id="plus-modal-title">Quero conhecer o plano</h2>
+            </div>
+            <button
+              class="modal-close"
+              type="button"
+              aria-label="Fechar formulário"
+              (click)="closeApplication()"
+            >
+              ×
+            </button>
+          </header>
+          @if (submitted()) {
+            <p class="success-message" role="status">
+              Pedido recebido. A equipe enviará as condições e o contrato para você avaliar. A chave
+              Pix só será enviada depois que você confirmar o contrato.
+            </p>
+          } @else {
+            <form
+              id="plus-interest-form"
+              class="application-form plus-application-form"
+              #plusForm="ngForm"
+              (ngSubmit)="submitInterest()"
+            >
+              <label
+                >Nome completo
+                <input
+                  name="fullName"
+                  [(ngModel)]="fullName"
+                  required
+                  maxlength="100"
+                  autocomplete="name"
+                />
+              </label>
+              <label
+                >E-mail para contato
+                <input
+                  name="contactEmail"
+                  type="email"
+                  [(ngModel)]="contactEmail"
+                  required
+                  maxlength="254"
+                  autocomplete="email"
+                />
+              </label>
+              <label
+                >CPF
+                <span
+                  >Usado pela equipe do Readva para identificar o pedido e prevenir fraude.</span
+                >
+                <input
+                  name="cpf"
+                  type="text"
+                  [(ngModel)]="cpf"
+                  required
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="14"
+                  placeholder="000.000.000-00"
+                  aria-describedby="cpf-help cpf-error"
+                />
+              </label>
+              <p id="cpf-help" class="field-hint">Digite seu CPF</p>
+              @if (cpf && !isCpfValid()) {
+                <p id="cpf-error" class="form-error" role="alert">
+                  Esse CPF não parece válido. Confira os números digitados.
+                </p>
+              }
+              <p class="contract-summary">
+                Você receberá as condições e o contrato por e-mail. Pix manual, sem boleto nem
+                renovação automática; a chave só será enviada depois da sua confirmação.
+              </p>
+              <label class="subscribe-confirmation">
+                <input
+                  name="wantsToReceiveContract"
+                  type="checkbox"
+                  [(ngModel)]="wantsToReceiveContract"
+                  required
+                />
+                <span
+                  >Quero receber por e-mail as condições e o contrato do Readva Plus anual para
+                  avaliar. Entendo que este pedido não conclui a contratação.</span
+                >
+              </label>
+              @if (submitError()) {
+                <p class="form-error" role="alert">{{ submitError() }}</p>
+              }
+              <button
+                class="submit-button"
+                type="submit"
+                [disabled]="submitting() || plusForm.invalid || !isCpfValid()"
+              >
+                {{ submitting() ? 'Enviando…' : 'Continuar' }}
+              </button>
+            </form>
+          }
+        </section>
+      </div>
+    }
+
+    @if (plan.premium) {
+      <section class="active-note" role="status">
+        <h2>Seu Readva Plus está ativo</h2>
+        <p>Continue explorando os clubes, sua retrospectiva e as recomendações da semana.</p>
+        <a routerLink="/plus/recomendacoes"
+          >Ver recomendações da semana <span aria-hidden="true">→</span></a
+        >
+      </section>
+    }
+
+    <a routerLink="/clubes" class="return-link">Voltar aos meus clubes</a>
+  }
+</main>

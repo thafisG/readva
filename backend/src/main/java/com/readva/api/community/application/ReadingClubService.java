@@ -8,6 +8,7 @@ import com.readva.api.community.domain.ReadingClubMessage;
 import com.readva.api.community.infrastructure.ReadingClubMemberRepository;
 import com.readva.api.community.infrastructure.ReadingClubMessageRepository;
 import com.readva.api.community.infrastructure.ReadingClubRepository;
+import com.readva.api.billing.application.SubscriptionAccessService;
 import com.readva.api.shared.domain.ForbiddenException;
 import com.readva.api.shared.domain.ConflictException;
 import com.readva.api.shared.domain.InvalidRequestException;
@@ -26,22 +27,26 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReadingClubService {
     private static final String INVITE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final long FREE_CLUB_LIMIT = 3;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final ReadingClubRepository clubRepository;
     private final ReadingClubMemberRepository memberRepository;
     private final ReadingClubMessageRepository messageRepository;
     private final ReaderAccountService readerAccountService;
+    private final SubscriptionAccessService subscriptionAccessService;
 
     public ReadingClubService(
             ReadingClubRepository clubRepository,
             ReadingClubMemberRepository memberRepository,
             ReadingClubMessageRepository messageRepository,
-            ReaderAccountService readerAccountService) {
+            ReaderAccountService readerAccountService,
+            SubscriptionAccessService subscriptionAccessService) {
         this.clubRepository = clubRepository;
         this.memberRepository = memberRepository;
         this.messageRepository = messageRepository;
         this.readerAccountService = readerAccountService;
+        this.subscriptionAccessService = subscriptionAccessService;
     }
 
     @Transactional
@@ -52,6 +57,7 @@ public class ReadingClubService {
             String bookAuthor,
             int totalPages,
             LocalDate finishBy) {
+        requireClubCapacity(readerId);
         ReaderAccount reader = readerAccountService.findById(readerId);
         ReadingClub club = clubRepository.saveAndFlush(new ReadingClub(
                 generateInviteCode(),
@@ -73,6 +79,7 @@ public class ReadingClubService {
         ReadingClub club = clubRepository.findByInviteCodeIgnoreCase(normalizedCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Não encontramos esse clube."));
         if (memberRepository.findByClub_IdAndReader_Id(club.getId(), readerId).isEmpty()) {
+            requireClubCapacity(readerId);
             memberRepository.save(new ReadingClubMember(club, reader));
         }
         return viewFor(club, readerId);
@@ -191,6 +198,15 @@ public class ReadingClubService {
     private ReadingClubMember requireMember(UUID clubId, UUID readerId) {
         return memberRepository.findByClub_IdAndReader_Id(clubId, readerId)
                 .orElseThrow(() -> new ForbiddenException("Você precisa participar deste clube."));
+    }
+
+    private void requireClubCapacity(UUID readerId) {
+        if (memberRepository.countByReader_Id(readerId) >= FREE_CLUB_LIMIT
+                && !subscriptionAccessService.hasPlusAccess(readerId)) {
+            throw new ForbiddenException(
+                    "O plano gratuito permite participar de até 3 clubes. "
+                            + "O Readva Plus libera novos clubes; seus clubes atuais continuam acessíveis.");
+        }
     }
 
     private int pagesPerWeek(int currentPage, int totalPages, LocalDate finishBy) {

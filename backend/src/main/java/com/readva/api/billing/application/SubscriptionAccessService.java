@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,24 +17,38 @@ import org.springframework.transaction.annotation.Transactional;
 public class SubscriptionAccessService {
     private final ReaderSubscriptionRepository repository;
     private final BillingProperties properties;
+    private final BigDecimal plusAnnualPrice;
+    private final BigDecimal plusRegularAnnualPrice;
 
-    public SubscriptionAccessService(ReaderSubscriptionRepository repository, BillingProperties properties) {
+    public SubscriptionAccessService(
+            ReaderSubscriptionRepository repository,
+            BillingProperties properties,
+            @Value("${readva.plus.annual-price:249.90}") BigDecimal plusAnnualPrice,
+            @Value("${readva.plus.regular-annual-price:300.00}") BigDecimal plusRegularAnnualPrice) {
         this.repository = repository;
         this.properties = properties;
+        this.plusAnnualPrice = plusAnnualPrice;
+        this.plusRegularAnnualPrice = plusRegularAnnualPrice;
     }
 
     @Transactional(readOnly = true)
     public SubscriptionAccess getAccess(UUID readerId) {
         return repository.findById(readerId)
                 .map(this::toAccess)
-                .orElseGet(() -> SubscriptionAccess.free(properties));
+                .orElseGet(() -> SubscriptionAccess.free(properties, plusAnnualPrice, plusRegularAnnualPrice));
+    }
+
+    public boolean hasPlusAccess(UUID readerId) {
+        return repository.findById(readerId)
+                .map(subscription -> subscription.grantsAccessAt(Instant.now()))
+                .orElse(false);
     }
 
     private SubscriptionAccess toAccess(ReaderSubscription subscription) {
         // PLUS enquanto ativa, ou cancelada mas dentro do período já pago.
         return subscription.grantsAccessAt(Instant.now())
-                ? SubscriptionAccess.plus(subscription.getCurrentPeriodEndsAt(), properties)
-                : SubscriptionAccess.free(properties);
+                ? SubscriptionAccess.plus(subscription.getCurrentPeriodEndsAt(), properties, plusAnnualPrice, plusRegularAnnualPrice)
+                : SubscriptionAccess.free(properties, plusAnnualPrice, plusRegularAnnualPrice);
     }
 
     public record SubscriptionAccess(
@@ -43,19 +58,21 @@ public class SubscriptionAccessService {
             boolean checkoutAvailable,
             BigDecimal monthlyAmount,
             String currency,
-            List<BillingCycleOffer> billingCycles) {
-        static SubscriptionAccess free(BillingProperties properties) {
+            List<BillingCycleOffer> billingCycles,
+            BigDecimal annualPrice,
+            BigDecimal regularAnnualPrice) {
+        static SubscriptionAccess free(BillingProperties properties, BigDecimal annualPrice, BigDecimal regularAnnualPrice) {
             return new SubscriptionAccess(
                     "FREE", false, null, properties.enabled(),
                     properties.mercadoPago().amount(), properties.mercadoPago().currency(),
-                    offers(properties.mercadoPago().amount()));
+                    offers(properties.mercadoPago().amount()), annualPrice, regularAnnualPrice);
         }
 
-        static SubscriptionAccess plus(Instant validUntil, BillingProperties properties) {
+        static SubscriptionAccess plus(Instant validUntil, BillingProperties properties, BigDecimal annualPrice, BigDecimal regularAnnualPrice) {
             return new SubscriptionAccess(
                     "PLUS", true, validUntil, properties.enabled(),
                     properties.mercadoPago().amount(), properties.mercadoPago().currency(),
-                    offers(properties.mercadoPago().amount()));
+                    offers(properties.mercadoPago().amount()), annualPrice, regularAnnualPrice);
         }
 
         private static List<BillingCycleOffer> offers(BigDecimal monthlyAmount) {

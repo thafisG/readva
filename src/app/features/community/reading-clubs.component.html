@@ -1,6 +1,5 @@
 <main class="clubs-page">
   <header class="page-header">
-    <a routerLink="/" class="back-link" aria-label="Voltar ao início">← Início</a>
     <p class="eyebrow">READVA · CLUBE DE LEITURA</p>
     <h1>Um livro em comum.<br /><span>Cada pessoa no seu ritmo.</span></h1>
     <p class="intro">
@@ -21,6 +20,17 @@
     <p class="feedback success" role="status">{{ feedbackMessage() }}</p>
   }
 
+  @if (accessLoading()) {
+    <p class="feedback" role="status">Conferindo o acesso ao clube…</p>
+  } @else if (accessError()) {
+    <p class="feedback error" role="alert">
+      {{ accessError() }}
+      <button type="button" class="retry-plan" (click)="loadSubscriptionAccess()">
+        Tentar novamente
+      </button>
+    </p>
+  }
+
   <section class="club-actions" aria-label="Criar ou entrar em um clube">
     <form class="join-card" (ngSubmit)="joinClub()">
       <div class="action-icon" aria-hidden="true">↗</div>
@@ -39,7 +49,9 @@
           autocomplete="off"
           required
         />
-        <button type="submit" [disabled]="submitting()">Entrar</button>
+        <button type="submit" [disabled]="submitting() || accessLoading() || !!accessError()">
+          Entrar
+        </button>
       </div>
     </form>
 
@@ -48,7 +60,8 @@
       type="button"
       [attr.aria-expanded]="showCreateForm()"
       aria-controls="create-club-form"
-      (click)="showCreateForm.update((visible) => !visible)"
+      [disabled]="accessLoading() || !!accessError()"
+      (click)="toggleCreateForm()"
     >
       <span class="action-icon" aria-hidden="true">＋</span>
       <span class="action-copy">
@@ -66,7 +79,12 @@
           <p class="eyebrow">PRIMEIRO, O LIVRO</p>
           <h2>Prepare o próximo encontro</h2>
         </div>
-        <button type="button" class="close-form" aria-label="Fechar formulário" (click)="showCreateForm.set(false)">
+        <button
+          type="button"
+          class="close-form"
+          aria-label="Fechar formulário"
+          (click)="showCreateForm.set(false)"
+        >
           ×
         </button>
       </div>
@@ -103,7 +121,9 @@
           <input name="finishBy" type="date" [(ngModel)]="finishBy" required />
         </label>
       </div>
-      <p class="form-note">Cada integrante pode ajustar o próprio progresso e compartilhar só se quiser.</p>
+      <p class="form-note">
+        Cada integrante pode ajustar o próprio progresso e compartilhar só se quiser.
+      </p>
       <button class="primary-button" type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Criando…' : 'Criar clube privado' }}
       </button>
@@ -114,7 +134,9 @@
     <aside class="club-list-panel">
       <div class="section-title">
         <p class="eyebrow">SUA ESTANTE COMPARTILHADA</p>
-        <h2>Meus clubes <span>{{ clubs().length }}</span></h2>
+        <h2>
+          Meus clubes <span>{{ clubs().length }}</span>
+        </h2>
       </div>
 
       @if (loading()) {
@@ -174,7 +196,9 @@
         @if (confirmExit()) {
           <div class="exit-confirmation" role="alertdialog" aria-labelledby="exit-title">
             <div>
-              <h3 id="exit-title">{{ club.owner ? 'Encerrar este clube?' : 'Sair deste clube?' }}</h3>
+              <h3 id="exit-title">
+                {{ club.owner ? 'Encerrar este clube?' : 'Sair deste clube?' }}
+              </h3>
               <p>
                 @if (club.owner) {
                   O clube, os integrantes e a conversa serão removidos para todos.
@@ -187,7 +211,12 @@
               <button type="button" class="cancel-exit" (click)="confirmExit.set(false)">
                 Voltar
               </button>
-              <button type="button" class="confirm-exit" [disabled]="submitting()" (click)="exitSelectedClub()">
+              <button
+                type="button"
+                class="confirm-exit"
+                [disabled]="submitting()"
+                (click)="exitSelectedClub()"
+              >
                 {{ club.owner ? 'Encerrar clube' : 'Sair do clube' }}
               </button>
             </div>
@@ -216,11 +245,20 @@
           <div class="progress-heading">
             <div>
               <h3 id="progress-title">Seu progresso</h3>
-              <p>{{ currentPage }} de {{ club.totalPages }} páginas · {{ progressPercent(club) }}%</p>
+              <p>
+                {{ currentPage }} de {{ club.totalPages }} páginas · {{ progressPercent(club) }}%
+              </p>
             </div>
             <p class="deadline">Até {{ club.finishBy | date: 'd MMM' }}</p>
           </div>
-          <div class="progress-track" role="progressbar" [attr.aria-valuenow]="progressPercent(club)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progresso em ' + club.bookTitle">
+          <div
+            class="progress-track"
+            role="progressbar"
+            [attr.aria-valuenow]="progressPercent(club)"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-label]="'Progresso em ' + club.bookTitle"
+          >
             <span [style.width.%]="progressPercent(club)"></span>
           </div>
           <form class="progress-form" (ngSubmit)="saveProgress()">
@@ -254,8 +292,12 @@
           <ul class="member-list">
             @for (member of club.members; track member.displayName + member.me) {
               <li>
-                <span class="member-avatar" aria-hidden="true">{{ member.displayName.slice(0, 1) }}</span>
-                <span class="member-name">{{ member.displayName }}{{ member.me ? ' (você)' : '' }}</span>
+                <span class="member-avatar" aria-hidden="true">{{
+                  member.displayName.slice(0, 1)
+                }}</span>
+                <span class="member-name"
+                  >{{ member.displayName }}{{ member.me ? ' (você)' : '' }}</span
+                >
                 <span class="member-progress">
                   @if (member.currentPage !== null) {
                     pág. {{ member.currentPage }}
@@ -290,7 +332,9 @@
               }
             </ol>
           } @else {
-            <p class="empty-discussion">Ainda não há comentários até a sua página. Que tal abrir a conversa?</p>
+            <p class="empty-discussion">
+              Ainda não há comentários até a sua página. Que tal abrir a conversa?
+            </p>
           }
           <form class="message-form" (ngSubmit)="postMessage()">
             <label for="discussion-page">Comentário sobre até a página</label>
@@ -313,7 +357,11 @@
               placeholder="O que você está achando da leitura até aqui?"
               required
             ></textarea>
-            <button type="submit" class="primary-button" [disabled]="submitting() || !messageContent.trim()">
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="submitting() || !messageContent.trim()"
+            >
               Enviar sem spoilers
             </button>
           </form>
@@ -328,3 +376,9 @@
     }
   </section>
 </main>
+
+<app-plus-gate-dialog
+  [open]="plusGateOpen()"
+  [reason]="plusGateReason()"
+  (closed)="plusGateOpen.set(false)"
+></app-plus-gate-dialog>

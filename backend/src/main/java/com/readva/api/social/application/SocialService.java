@@ -17,6 +17,7 @@ import com.readva.api.social.infrastructure.SocialLikeRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,6 +76,20 @@ public class SocialService {
         followRepository.findAllByFollower_Id(readerId).stream().map(f -> f.getFollowedId()).forEach(authors::add);
         return activityRepository.findTop100ByReader_IdInAndSharedToFeedTrueOrderByCreatedAtDesc(authors).stream()
                 .map(activity -> post(activity, readerId)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SocialView.Post> followedReadersWeeklyFeed(UUID readerId, LocalDate weekStart, LocalDate weekEnd) {
+        List<UUID> followedReaders = followRepository.findAllByFollower_Id(readerId).stream()
+                .map(SocialFollow::getFollowedId)
+                .toList();
+        if (followedReaders.isEmpty()) return List.of();
+        return activityRepository
+                .findTop500ByReader_IdInAndSharedToFeedTrueAndOccurredOnBetweenOrderByCreatedAtDesc(
+                        followedReaders, weekStart, weekEnd)
+                .stream()
+                .map(activity -> post(activity, readerId))
+                .toList();
     }
 
     @Transactional

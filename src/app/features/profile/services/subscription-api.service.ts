@@ -10,6 +10,8 @@ export interface SubscriptionAccess {
   monthlyAmount: number;
   currency: string;
   billingCycles: BillingCycleOffer[];
+  annualPrice: number;
+  regularAnnualPrice: number;
 }
 
 export type BillingCycleCode = 'MONTHLY' | 'QUARTERLY' | 'SEMIANNUAL' | 'ANNUAL';

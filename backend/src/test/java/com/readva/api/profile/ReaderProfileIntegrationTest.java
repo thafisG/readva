@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.readva.api.account.application.ReaderAccountService;
 import com.readva.api.account.domain.ReaderAccount;
+import com.readva.api.billing.domain.ReaderSubscription;
+import com.readva.api.billing.infrastructure.ReaderSubscriptionRepository;
 import com.readva.api.profile.application.ImportReaderProfileCommand;
 import com.readva.api.profile.application.ReaderProfileService;
 import com.readva.api.profile.domain.AvatarConfiguration;
@@ -21,8 +23,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,11 +37,13 @@ class ReaderProfileIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ReaderAccountService readerAccountService;
     @Autowired private ReaderProfileService readerProfileService;
+    @Autowired private ReaderSubscriptionRepository subscriptionRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
     @Test
     void savesAValidatedProfileForTheAuthenticatedOwner() throws Exception {
         ReaderAccount owner = createReader("Perfil", "profile-owner@example.com");
+        activatePlus(owner);
         String endpoint = "/api/readers/" + owner.getId() + "/profile";
 
         mockMvc.perform(put(endpoint)
@@ -115,7 +122,42 @@ class ReaderProfileIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Revise os campos informados."));
     }
 
+    @Test
+    void freePlanCannotCustomizeAvatar() throws Exception {
+        ReaderAccount owner = createReader("Gratuito", "profile-free@example.com");
+        String endpoint = "/api/readers/" + owner.getId() + "/profile";
+
+        mockMvc.perform(put(endpoint)
+                        .with(user(owner.getNormalizedEmail()).roles("READER"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "displayName": "Gratuito",
+                                  "avatar": {
+                                    "skinTone": "tan",
+                                    "hairStyle": "bun",
+                                    "hairColor": "black",
+                                    "shirtColor": "blue",
+                                    "accessory": "glasses"
+                                  }
+                                }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message")
+                        .value("Personalizar o avatar faz parte do Readva Plus."));
+    }
+
     private ReaderAccount createReader(String name, String email) {
         return readerAccountService.create(name, email, passwordEncoder.encode("Leitura@123"));
+    }
+
+    private void activatePlus(ReaderAccount reader) {
+        Instant now = Instant.now();
+        ReaderSubscription subscription = ReaderSubscription.inactive(reader.getId(), now);
+        ReflectionTestUtils.setField(subscription, "planCode", "PLUS");
+        ReflectionTestUtils.setField(subscription, "status", "ACTIVE");
+        ReflectionTestUtils.setField(subscription, "currentPeriodEndsAt", now.plus(1, ChronoUnit.DAYS));
+        subscriptionRepository.save(subscription);
     }
 }

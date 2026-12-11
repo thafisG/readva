@@ -1,86 +1,84 @@
 :host {
   display: block;
 }
+
 .plan-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 18px 20px;
+  margin: 0 0 24px;
+  padding: 20px 22px;
   border: 1px solid #eadcc9;
   border-radius: 20px;
   background: linear-gradient(110deg, #fffdfb, #f7f0e7);
 }
-.plan-card > div {
+
+.plan-copy {
   display: grid;
-  gap: 5px;
+  gap: 7px;
 }
+
 .plan-label {
   color: #a36f43;
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
-.plan-card strong {
+
+h2 {
+  margin: 0;
   color: #382f29;
   font:
     700 1.15rem Georgia,
     serif;
 }
-.plan-card p {
+
+p {
   margin: 0;
   color: #806a59;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
 }
-.plan-card .plan-price {
-  margin-top: 5px;
-  color: #514238;
+
+.plan-link {
+  width: fit-content;
+  color: #3f72b7;
+  font-size: 0.86rem;
   font-weight: 700;
+  text-decoration: none;
 }
-.billing-cycle-label {
-  margin-top: 8px;
-  color: #806a59;
-  font-size: 0.78rem;
-  font-weight: 700;
+
+.plan-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-select {
-  width: min(100%, 300px);
-  padding: 9px 12px;
-  border: 1px solid #e2d4c4;
-  border-radius: 12px;
-  background: #fffdfb;
-  color: #514238;
-  font: inherit;
+
+.plan-link:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid #3f72b7;
+  outline-offset: 3px;
 }
-select:focus-visible {
-  outline: 3px solid #8b6ab8;
-  outline-offset: 2px;
+
+.plan-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0e5d5;
+  color: #a36f43;
+  font-size: 1.35rem;
 }
-.plan-card .payment-methods {
-  color: #8a7565;
-  font-size: 0.76rem;
-}
-button {
-  flex: none;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: #3f72b7;
-  color: white;
-  font: 600 0.85rem inherit;
-  cursor: pointer;
-}
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
+
 .plan-error {
+  margin: 0 0 20px;
   color: #9c3b32;
   font-size: 0.82rem;
 }
+
 @media (max-width: 560px) {
   .plan-card {
-    align-items: flex-start;
-    flex-direction: column;
+    padding: 17px;
   }
 }

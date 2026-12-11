@@ -1,48 +1,23 @@
 @if (access(); as plan) {
-  @if (plan.checkoutAvailable) {
-    <section class="plan-card" aria-label="Plano Readva">
-      <div>
-        <span class="plan-label">SEU PLANO</span
-        ><strong>{{ plan.premium ? 'Readva Plus' : 'Readva gratuito' }}</strong>
-        <p>
-          {{
-            plan.premium
-              ? 'Seu Plus está ativo.'
-              : 'Sua leitura, metas e comunidade continuam gratuitas.'
-          }}
-        </p>
-        @if (!plan.premium) {
-          @if (selectedOffer(); as offer) {
-            <label class="billing-cycle-label" for="subscription-billing-cycle">Frequência</label>
-            <select
-              id="subscription-billing-cycle"
-              [value]="selectedBillingCycle()"
-              (change)="onBillingCycleChange($event)"
-            >
-              @for (cycle of plan.billingCycles; track cycle.code) {
-                <option [value]="cycle.code">
-                  {{ cycle.label }} · {{ formatPrice(cycle.totalAmount) }}
-                </option>
-              }
-            </select>
-            <p class="plan-price">
-              {{ formatPrice(offer.totalAmount) }} por período · Mercado Pago
-            </p>
-          }
-          <p class="payment-methods">Pix e outros meios disponíveis no checkout.</p>
+  <section id="readva-plus" class="plan-card" aria-labelledby="plan-title">
+    <div class="plan-copy">
+      <span class="plan-label">SEU PLANO</span>
+      <h2 id="plan-title">{{ plan.premium ? 'Readva Plus' : 'Readva gratuito' }}</h2>
+      <p>
+        @if (plan.premium) {
+          Seu Plus está ativo. Obrigada por apoiar o Readva.
+        } @else {
+          Leia, registre seu progresso e participe de até 3 clubes gratuitamente.
         }
-        @if (checkingPayment()) {
-          <p role="status">Confirmando sua assinatura com segurança…</p>
-        }
-      </div>
-      @if (!plan.premium) {
-        <button type="button" [disabled]="busy()" (click)="checkout()">
-          {{ busy() ? 'Abrindo…' : 'Assinar ' + (selectedOffer()?.label ?? 'o Plus') }}
-        </button>
-      }
-    </section>
-    @if (error()) {
-      <p class="plan-error" role="alert">{{ error() }}</p>
-    }
-  }
+      </p>
+      <a routerLink="/plus" class="plan-link">
+        {{ plan.premium ? 'Ver benefícios do Plus' : 'Conhecer o Readva Plus' }}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <span class="plan-mark" aria-hidden="true">✦</span>
+  </section>
+}
+@if (error()) {
+  <p class="plan-error" role="alert">{{ error() }}</p>
 }

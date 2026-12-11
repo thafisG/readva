@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { BookService } from './services/book.service';
 import { AuthService } from './services/auth.service';
@@ -65,7 +65,6 @@ import { ReadingTimerService } from './services/reading-timer.service';
     LoginComponent,
     BookActionPanelComponent,
     RouterLink,
-    RouterLinkActive,
     StartReadingFormComponent,
     ActivityFeedComponent,
     ActivityEditDialogComponent,
@@ -101,7 +100,6 @@ export class DashboardComponent implements OnDestroy {
   private preferences = inject(DashboardPreferencesService);
   private summaryCardExport = inject(SummaryCardExportService);
   private readingTimer = inject(ReadingTimerService);
-  readonly hasUnseenMissions = this.challengesService.hasUnseenMissions;
 
   public deletingActivity = signal<ReadingActivity | null>(null);
   public editingActivity = signal<ReadingActivity | null>(null);
@@ -143,7 +141,6 @@ export class DashboardComponent implements OnDestroy {
       untracked(() => this.reconcileDailyMinutes(minutesRead));
     });
     this.loadSuggestions();
-
 
     this.initMoka();
     this.manualCoffeeCount.set(this.preferences.getCoffeeCount());
@@ -497,10 +494,6 @@ export class DashboardComponent implements OnDestroy {
 
   cancelDeleteActivity(): void {
     this.deletingActivity.set(null);
-  }
-
-  handleLogout(): void {
-    void this.authService.logout();
   }
 
   loadSuggestions(): void {

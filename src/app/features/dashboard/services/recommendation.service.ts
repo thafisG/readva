@@ -12,7 +12,8 @@ export class RecommendationService {
     catalog: readonly CatalogBook[],
     readings: readonly ReadingPreference[],
     excludedTitles: readonly string[],
+    limit = 3,
   ): BookSuggestion[] {
-    return recommendBooks(catalog, readings, excludedTitles);
+    return recommendBooks(catalog, readings, excludedTitles, limit);
   }
 }
