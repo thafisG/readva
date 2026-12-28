@@ -21,6 +21,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -75,8 +76,8 @@ public class SecurityConfiguration {
             CookieCsrfTokenRepository csrfTokenRepository) throws Exception {
         http.cors(withDefaults())
                 .csrf(csrf -> csrf
-                        .spa()
                         .csrfTokenRepository(csrfTokenRepository)
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                         .ignoringRequestMatchers("/h2-console/**", "/api/webhooks/mercadopago"))
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository)
