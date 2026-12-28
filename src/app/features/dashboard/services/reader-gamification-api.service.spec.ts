@@ -54,6 +54,5 @@ describe('ReaderGamificationApiService', () => {
     expect(goals.request.method).toBe('PUT');
     expect(goals.request.body).toEqual({ dailyMinutes: 30, monthlyBooks: 2, timeZone: 'UTC' });
     goals.flush({});
-
   });
 });

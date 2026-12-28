@@ -79,7 +79,10 @@ describe('ReadingStreakService synchronization', () => {
     TestBed.configureTestingModule({
       providers: [
         ReadingStreakService,
-        { provide: AuthService, useValue: { currentUser: signal({ email: 'reader@example.com' }) } },
+        {
+          provide: AuthService,
+          useValue: { currentUser: signal({ email: 'reader@example.com' }) },
+        },
         {
           provide: StorageService,
           useValue: {
