@@ -68,8 +68,8 @@ public class SecurityConfiguration {
             HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
         http.cors(withDefaults())
                 .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .spa()
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .ignoringRequestMatchers("/h2-console/**", "/api/webhooks/mercadopago"))
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository)
