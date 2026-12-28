@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,20 +29,25 @@ public class AuthenticationController {
     private final ReaderAccountService readerAccountService;
     private final PasswordResetService passwordResetService;
     private final SecurityContextRepository securityContextRepository;
+    private final CsrfTokenRepository csrfTokenRepository;
 
     public AuthenticationController(
             AuthenticationService authenticationService,
             ReaderAccountService readerAccountService,
             PasswordResetService passwordResetService,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            CsrfTokenRepository csrfTokenRepository) {
         this.authenticationService = authenticationService;
         this.readerAccountService = readerAccountService;
         this.passwordResetService = passwordResetService;
         this.securityContextRepository = securityContextRepository;
+        this.csrfTokenRepository = csrfTokenRepository;
     }
 
     @GetMapping("/csrf")
-    public CsrfToken csrf(CsrfToken csrfToken) {
+    public CsrfToken csrf(
+            CsrfToken csrfToken, HttpServletRequest request, HttpServletResponse response) {
+        csrfTokenRepository.saveToken(csrfToken, request, response);
         return csrfToken;
     }
 

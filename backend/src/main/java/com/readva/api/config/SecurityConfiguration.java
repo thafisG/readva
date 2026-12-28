@@ -64,12 +64,19 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    CookieCsrfTokenRepository csrfTokenRepository() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
+            HttpSecurity http,
+            SecurityContextRepository securityContextRepository,
+            CookieCsrfTokenRepository csrfTokenRepository) throws Exception {
         http.cors(withDefaults())
                 .csrf(csrf -> csrf
                         .spa()
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRepository(csrfTokenRepository)
                         .ignoringRequestMatchers("/h2-console/**", "/api/webhooks/mercadopago"))
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository)
