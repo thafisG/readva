@@ -1,32 +1,6 @@
 :host {
   display: contents;
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 28px 0 12px;
-}
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #7c5c45;
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.back-link mat-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 18px;
-}
-.brand {
-  color: #7c5c45;
-  font-family: Lora, serif;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
 .hero {
   display: flex;
   align-items: center;
@@ -171,6 +145,9 @@ p {
   font-size: 0.7rem;
   font-weight: 650;
 }
+.premium-avatar-link {
+  font-family: inherit;
+}
 .avatar-action mat-icon {
   width: 15px;
   height: 15px;
@@ -193,6 +170,32 @@ p {
   flex-wrap: wrap;
   gap: 8px;
 }
-.reader-id { display: inline-flex; align-items: center; gap: 9px; margin: 8px 0; padding: 6px 8px 6px 11px; border: 1px solid #eadfd2; border-radius: 99px; background: #fffaf4; color: #694f3c; font-size: .82rem; font-weight: 700; }
-.reader-id button { min-height: 30px; padding: 0 10px; border: 0; border-radius: 99px; background: #f1e5d8; color: #694f3c; font: inherit; font-size: .72rem; cursor: pointer; }
-.copy-feedback { margin: 0 0 6px; color: #58734d; font-size: .75rem; }
+.reader-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 0;
+  padding: 6px 8px 6px 11px;
+  border: 1px solid #eadfd2;
+  border-radius: 99px;
+  background: #fffaf4;
+  color: #694f3c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.reader-id button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 99px;
+  background: #f1e5d8;
+  color: #694f3c;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.copy-feedback {
+  margin: 0 0 6px;
+  color: #58734d;
+  font-size: 0.75rem;
+}

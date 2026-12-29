@@ -1,0 +1,77 @@
+<main class="recommendations-page">
+  <header class="page-header">
+    <span class="plus-badge">✦ PLUS</span>
+    <p class="eyebrow">RECOMENDADOS DA SEMANA</p>
+    <h1>Descubra seu próximo livro.</h1>
+    <p class="intro">
+      Sugestões que combinam com seu gosto e, quando sua roda compartilha, leituras de quem você
+      segue.
+    </p>
+    <button type="button" class="refresh-button" (click)="load()" [disabled]="loading()">
+      {{ loading() ? 'Atualizando…' : 'Atualizar recomendações' }}
+    </button>
+  </header>
+
+  @if (loading()) {
+    <p class="status" role="status">Encontrando livros para você…</p>
+  } @else if (error()) {
+    <section class="empty-state" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Tentar novamente</button>
+    </section>
+  } @else if (!recommendations().length) {
+    <section class="empty-state">
+      <span aria-hidden="true">📚</span>
+      <h2>Vamos descobrir seu próximo livro</h2>
+      <p>
+        Registre algumas leituras na sua biblioteca para receber sugestões que combinem mais com
+        você.
+      </p>
+      <a routerLink="/biblioteca">Abrir minha biblioteca</a>
+    </section>
+  } @else {
+    <section class="recommendation-grid" aria-label="Livros recomendados da semana">
+      @for (book of recommendations().slice(0, visibleCount()); track book.title + book.author) {
+        <article class="book-card">
+          <img
+            [src]="book.coverUrl"
+            [alt]="'Capa ilustrada de ' + book.title"
+            width="112"
+            height="168"
+          />
+          <div class="book-copy">
+            <p class="book-kicker">
+              {{
+                book.source === 'community' ? 'NA SUA RODA DE LEITURA' : 'RECOMENDAÇÃO INTELIGENTE'
+              }}
+            </p>
+            <h2>{{ book.title }}</h2>
+            <p class="author">{{ book.author }}</p>
+            @if (book.source === 'community') {
+              <p class="social-proof">
+                {{ book.readersThisWeek }}
+                {{ book.readersThisWeek === 1 ? 'leitor leu' : 'leitores leram' }} nesta semana
+              </p>
+              @if (book.likes > 0) {
+                <span class="likes"
+                  >♡ {{ book.likes }} {{ book.likes === 1 ? 'café' : 'cafés' }}</span
+                >
+              }
+            } @else if (book.reason) {
+              <p class="personalized-reason">{{ book.reason }}</p>
+            }
+          </div>
+        </article>
+      }
+    </section>
+    @if (visibleCount() < recommendations().length) {
+      <button type="button" class="more-button" (click)="showMore()">Me mostre mais livros</button>
+    }
+  }
+</main>
+
+<app-plus-gate-dialog
+  [open]="gateOpen()"
+  [reason]="gateReason()"
+  (closed)="closeGate()"
+></app-plus-gate-dialog>

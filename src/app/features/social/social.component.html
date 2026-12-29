@@ -1,19 +1,31 @@
 <main class="social-page">
   <header class="social-header">
-    <a routerLink="/" class="back-link">← Início</a>
     <p class="eyebrow">COMUNIDADE</p>
     <h1>Leituras compartilhadas</h1>
   </header>
-  @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
-  @if (notice()) { <p class="feedback success" role="status">{{ notice() }}</p> }
+  @if (error()) {
+    <p class="feedback error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="feedback success" role="status">{{ notice() }}</p>
+  }
   <section class="moka-guide" aria-labelledby="moka-guide-title">
     <img src="/assets/moka/moka-welcome.png" alt="Moka, seu companheiro de leitura" />
     <div class="moka-guide-content">
       <h2 id="moka-guide-title">Oi! O Moka te mostra por aqui ☕</h2>
       <ol>
-        <li><span>1</span><p><strong>Inspire-se</strong> com as leituras no feed.</p></li>
-        <li><span>2</span><p><strong>Encontre leitores</strong> se quiser fazer novas amizades.</p></li>
-        <li><span>3</span><p><strong>Compartilhe</strong> só os momentos que você escolher.</p></li>
+        <li>
+          <span>1</span>
+          <p><strong>Inspire-se</strong> com as leituras no feed.</p>
+        </li>
+        <li>
+          <span>2</span>
+          <p><strong>Encontre leitores</strong> se quiser fazer novas amizades.</p>
+        </li>
+        <li>
+          <span>3</span>
+          <p><strong>Compartilhe</strong> só os momentos que você escolher.</p>
+        </li>
       </ol>
     </div>
   </section>
@@ -23,50 +35,195 @@
         <summary id="share-title">Compartilhar uma leitura</summary>
         <div class="share-icon" aria-hidden="true">✦</div>
         <div class="share-copy">
-          @if (books.activitySyncing()) { <p class="sync-note">Sincronizando seus registros para publicar com segurança…</p> }
-          @if (books.activitySyncError()) { <p class="sync-note">Aguarde a conexão com o servidor para compartilhar suas leituras.</p> }
+          @if (books.activitySyncing()) {
+            <p class="sync-note">Sincronizando seus registros para publicar com segurança…</p>
+          }
+          @if (books.activitySyncError()) {
+            <p class="sync-note">
+              Aguarde a conexão com o servidor para compartilhar suas leituras.
+            </p>
+          }
           @if (availableActivities().length) {
             <div class="share-controls">
-              <label class="visually-hidden" for="activity-to-share">Escolha um registro de leitura</label>
-              <select id="activity-to-share" [ngModel]="selectedActivity()" (ngModelChange)="selectedActivity.set($event)">
+              <label class="visually-hidden" for="activity-to-share"
+                >Escolha um registro de leitura</label
+              >
+              <select
+                id="activity-to-share"
+                [ngModel]="selectedActivity()"
+                (ngModelChange)="selectedActivity.set($event)"
+              >
                 <option value="">Escolha uma leitura para compartilhar</option>
-                @for (activity of availableActivities(); track activity.id) { <option [value]="activity.id">{{ activity.bookTitle }} · {{ activity.detail }}</option> }
+                @for (activity of availableActivities(); track activity.id) {
+                  <option [value]="activity.id">
+                    {{ activity.bookTitle }} · {{ activity.detail }}
+                  </option>
+                }
               </select>
               <label class="visually-hidden" for="share-caption">Legenda pública opcional</label>
-              <input id="share-caption" name="shareCaption" [ngModel]="shareCaption()" (ngModelChange)="shareCaption.set($event)" maxlength="500" placeholder="Uma legenda para acompanhar (opcional)" />
-              <button type="button" class="primary-button" [disabled]="!selectedActivity() || busy() || books.activitySyncing() || books.activitySyncError()" (click)="shareSelected()">Publicar leitura</button>
+              <input
+                id="share-caption"
+                name="shareCaption"
+                [ngModel]="shareCaption()"
+                (ngModelChange)="shareCaption.set($event)"
+                maxlength="500"
+                placeholder="Uma legenda para acompanhar (opcional)"
+              />
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="
+                  !selectedActivity() ||
+                  busy() ||
+                  books.activitySyncing() ||
+                  books.activitySyncError()
+                "
+                (click)="shareSelected()"
+              >
+                Publicar leitura
+              </button>
             </div>
-          } @else { <a routerLink="/" class="inline-link">Registre uma sessão de leitura para compartilhar →</a> }
+          } @else {
+            <a routerLink="/" class="inline-link"
+              >Registre uma sessão de leitura para compartilhar →</a
+            >
+          }
         </div>
       </details>
-      <div class="feed-heading"><div><p class="eyebrow">DA SUA COMUNIDADE</p><h2>Leituras recentes</h2></div><button type="button" class="refresh-button" (click)="refresh()" aria-label="Atualizar feed">↻</button></div>
-      @if (loading()) { <div class="empty-card">Buscando leituras da sua comunidade…</div> }
-      @else if (posts().length) {
+      <div class="feed-heading">
+        <div>
+          <p class="eyebrow">DA SUA COMUNIDADE</p>
+          <h2>Leituras recentes</h2>
+        </div>
+        <button
+          type="button"
+          class="refresh-button"
+          (click)="refresh()"
+          aria-label="Atualizar feed"
+        >
+          ↻
+        </button>
+      </div>
+      @if (loading()) {
+        <div class="empty-card">Buscando leituras da sua comunidade…</div>
+      } @else if (posts().length) {
         <div class="post-list">
           @for (post of posts(); track post.id) {
             <article class="reading-post">
-              <header class="post-author"><div class="avatar">{{ post.authorName.slice(0, 1) }}</div><div><strong>{{ post.authorName }}</strong><span>@{{ post.username }} · {{ post.createdAt | date: 'd MMM, HH:mm' }}</span></div>@if (post.authorId === readerId) { <button type="button" class="remove-post" (click)="stopSharing(post)">Remover</button> }</header>
+              <header class="post-author">
+                <div class="avatar">{{ post.authorName.slice(0, 1) }}</div>
+                <div>
+                  <strong>{{ post.authorName }}</strong
+                  ><span>@{{ post.username }} · {{ post.createdAt | date: 'd MMM, HH:mm' }}</span>
+                </div>
+                @if (post.authorId === readerId) {
+                  <button type="button" class="remove-post" (click)="stopSharing(post)">
+                    Remover
+                  </button>
+                }
+              </header>
               <div class="post-content" [attr.data-share-card]="post.id">
-                <p class="post-label">UM MOMENTO DE LEITURA</p><h3>{{ post.bookTitle }}</h3><p class="book-author">de {{ post.bookAuthor }}</p>
-                <div class="reading-stats">@if (post.pagesRead > 0) { <span>{{ post.pagesRead }} páginas</span> } @if (post.minutesRead > 0) { <span>{{ post.minutesRead }} min de leitura</span> }</div>
-                @if (post.note) { <blockquote>“{{ post.note }}”</blockquote> }
+                <p class="post-label">UM MOMENTO DE LEITURA</p>
+                <h3>{{ post.bookTitle }}</h3>
+                <p class="book-author">de {{ post.bookAuthor }}</p>
+                <div class="reading-stats">
+                  @if (post.pagesRead > 0) {
+                    <span>{{ post.pagesRead }} páginas</span>
+                  }
+                  @if (post.minutesRead > 0) {
+                    <span>{{ post.minutesRead }} min de leitura</span>
+                  }
+                </div>
+                @if (post.note) {
+                  <blockquote>“{{ post.note }}”</blockquote>
+                }
                 <footer class="card-brand"><span>✦</span> Uma página de cada vez · READVA</footer>
               </div>
-              <div class="post-actions"><button type="button" [class.liked]="post.likedByMe" (click)="toggleLike(post)"><span aria-hidden="true">{{ post.likedByMe ? '♥' : '♡' }}</span> {{ post.likes }} gostei</button><button type="button" (click)="exportCard(post)">Compartilhar card</button></div>
-              @if (post.comments.length) { <div class="comments" aria-label="Comentários">@for (comment of post.comments; track comment.id) { <p><strong>{{ comment.authorName }}</strong> <span>@{{ comment.username }}</span> {{ comment.content }}</p> }</div> }
-              <form class="comment-form" (ngSubmit)="sendComment(post)"><label class="visually-hidden" [for]="'comment-' + post.id">Comente esta leitura</label><input [id]="'comment-' + post.id" [name]="'comment-' + post.id" [ngModel]="commentFor(post.id)" (ngModelChange)="setComment(post.id, $event)" maxlength="500" placeholder="Deixe um comentário carinhoso…" /><button type="submit" [disabled]="!commentFor(post.id).trim()">Enviar</button></form>
+              <div class="post-actions">
+                <button type="button" [class.liked]="post.likedByMe" (click)="toggleLike(post)">
+                  <span aria-hidden="true">{{ post.likedByMe ? '♥' : '♡' }}</span>
+                  {{ post.likes }} gostei</button
+                ><button type="button" (click)="exportCard(post)">Compartilhar card</button>
+              </div>
+              @if (post.comments.length) {
+                <div class="comments" aria-label="Comentários">
+                  @for (comment of post.comments; track comment.id) {
+                    <p>
+                      <strong>{{ comment.authorName }}</strong> <span>@{{ comment.username }}</span>
+                      {{ comment.content }}
+                    </p>
+                  }
+                </div>
+              }
+              <form class="comment-form" (ngSubmit)="sendComment(post)">
+                <label class="visually-hidden" [for]="'comment-' + post.id"
+                  >Comente esta leitura</label
+                ><input
+                  [id]="'comment-' + post.id"
+                  [name]="'comment-' + post.id"
+                  [ngModel]="commentFor(post.id)"
+                  (ngModelChange)="setComment(post.id, $event)"
+                  maxlength="500"
+                  placeholder="Deixe um comentário carinhoso…"
+                /><button type="submit" [disabled]="!commentFor(post.id).trim()">Enviar</button>
+              </form>
             </article>
           }
         </div>
-      } @else { <div class="empty-card empty-feed"><span aria-hidden="true">📚</span><h3>Seu feed está começando.</h3><p>Siga leitores pelo @usuário ou compartilhe uma leitura para abrir a conversa.</p></div> }
+      } @else {
+        <div class="empty-card empty-feed">
+          <span aria-hidden="true">📚</span>
+          <h3>Seu feed está começando.</h3>
+          <p>Siga leitores pelo @usuário ou compartilhe uma leitura para abrir a conversa.</p>
+        </div>
+      }
     </section>
     <aside class="discovery-column">
-      <details class="discovery-card" aria-labelledby="discover-title"><summary id="discover-title">Encontrar leitores</summary>
-        <form class="search-form" (ngSubmit)="search()"><label class="visually-hidden" for="reader-search">Buscar por @usuário</label><span aria-hidden="true">@</span><input id="reader-search" name="readerSearch" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="nome de usuário" autocomplete="off" /><button type="submit" aria-label="Buscar leitores">Buscar</button></form>
-        <div class="reader-list">@for (user of results(); track user.id) { <div class="reader-row"><div class="avatar small">{{ user.displayName.slice(0, 1) }}</div><div class="reader-name"><strong>{{ user.displayName }}</strong><span>@{{ user.username }}</span></div><button type="button" [disabled]="busy()" (click)="toggleFollow(user)">{{ user.following ? 'Seguindo' : 'Seguir' }}</button></div> } @empty { <p class="hint">Busque pelo menos 2 letras do @usuário.</p> }</div>
+      <details class="discovery-card" aria-labelledby="discover-title">
+        <summary id="discover-title">Encontrar leitores</summary>
+        <form class="search-form" (ngSubmit)="search()">
+          <label class="visually-hidden" for="reader-search">Buscar por @usuário</label
+          ><span aria-hidden="true">@</span
+          ><input
+            id="reader-search"
+            name="readerSearch"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            placeholder="nome de usuário"
+            autocomplete="off"
+          /><button type="submit" aria-label="Buscar leitores">Buscar</button>
+        </form>
+        <div class="reader-list">
+          @for (user of results(); track user.id) {
+            <div class="reader-row">
+              <div class="avatar small">{{ user.displayName.slice(0, 1) }}</div>
+              <div class="reader-name">
+                <strong>{{ user.displayName }}</strong
+                ><span>@{{ user.username }}</span>
+              </div>
+              <button type="button" [disabled]="busy()" (click)="toggleFollow(user)">
+                {{ user.following ? 'Seguindo' : 'Seguir' }}
+              </button>
+            </div>
+          } @empty {
+            <p class="hint">Busque pelo menos 2 letras do @usuário.</p>
+          }
+        </div>
       </details>
-      <details class="following-card"><summary id="following-title">Seguindo · {{ following().length }}</summary>
-        @for (user of following(); track user.id) { <div class="reader-row"><div class="avatar small">{{ user.displayName.slice(0, 1) }}</div><div class="reader-name"><strong>{{ user.displayName }}</strong><span>@{{ user.username }} · {{ user.followers }} seguidores</span></div><button type="button" (click)="toggleFollow(user)">Seguindo</button></div> } @empty { <p class="hint">Quando seguir alguém, as leituras compartilhadas aparecem no feed.</p> }
+      <details class="following-card">
+        <summary id="following-title">Seguindo · {{ following().length }}</summary>
+        @for (user of following(); track user.id) {
+          <div class="reader-row">
+            <div class="avatar small">{{ user.displayName.slice(0, 1) }}</div>
+            <div class="reader-name">
+              <strong>{{ user.displayName }}</strong
+              ><span>@{{ user.username }} · {{ user.followers }} seguidores</span>
+            </div>
+            <button type="button" (click)="toggleFollow(user)">Seguindo</button>
+          </div>
+        } @empty {
+          <p class="hint">Quando seguir alguém, as leituras compartilhadas aparecem no feed.</p>
+        }
       </details>
     </aside>
   </div>

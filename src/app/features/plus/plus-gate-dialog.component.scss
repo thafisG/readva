@@ -1,0 +1,130 @@
+:host {
+  position: relative;
+  z-index: 1200;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(28 24 42 / 45%);
+  backdrop-filter: blur(5px);
+}
+
+.plus-dialog {
+  position: relative;
+  width: min(100%, 500px);
+  padding: 34px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 28px;
+  background: linear-gradient(145deg, #fff 15%, #f4f1ff 100%);
+  box-shadow:
+    0 24px 80px rgb(34 18 75 / 30%),
+    0 0 36px rgb(113 77 255 / 25%);
+}
+
+.close-button {
+  position: absolute;
+  top: 14px;
+  right: 15px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 80%);
+  color: #4e4567;
+  cursor: pointer;
+  font: 400 1.5rem/1 inherit;
+}
+
+.plus-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 11px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: linear-gradient(100deg, #7c3aed, #2866f6);
+  box-shadow: 0 4px 16px rgb(95 66 223 / 35%);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+}
+
+h2 {
+  margin: 0 0 12px;
+  color: #30264c;
+  font:
+    700 clamp(1.45rem, 4vw, 1.9rem) / 1.15 Georgia,
+    serif;
+}
+
+p {
+  color: #625873;
+  line-height: 1.6;
+}
+
+.payment-copy {
+  margin-bottom: 22px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 76%);
+  font-size: 0.9rem;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.dialog-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #7439df, #2f6ff3);
+  box-shadow: 0 7px 20px rgb(65 74 205 / 28%);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.quiet-button {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #6e6480;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #4b73f4;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .plus-dialog {
+    padding: 30px 22px 24px;
+  }
+
+  .dialog-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dialog-actions a,
+  .quiet-button {
+    width: 100%;
+    text-align: center;
+  }
+}

@@ -31,3 +31,10 @@ export interface SocialPost {
   likedByMe: boolean;
   comments: SocialComment[];
 }
+
+export interface WeeklyBookRecommendation {
+  title: string;
+  author: string;
+  readersThisWeek: number;
+  likes: number;
+}

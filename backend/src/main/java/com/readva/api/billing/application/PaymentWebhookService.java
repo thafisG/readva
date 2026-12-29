@@ -1,6 +1,7 @@
 package com.readva.api.billing.application;
 
 import com.readva.api.billing.domain.PaymentWebhookEvent;
+import com.readva.api.billing.domain.ProviderSubscriptionState;
 import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -67,13 +68,33 @@ public class PaymentWebhookService {
     }
 
     private void process(Notification n) {
-        String subscriptionId = AUTHORIZED_PAYMENT.equals(n.topic())
-                ? provider.resolveSubscriptionIdFromPayment(n.dataId()).orElse(null)
-                : n.dataId();
+        if (AUTHORIZED_PAYMENT.equals(n.topic())) {
+            provider.fetchAuthorizedPayment(n.dataId())
+                    .filter(SubscriptionPaymentProvider.AuthorizedPayment::isApproved)
+                    .ifPresent(payment -> applySubscription(payment.subscriptionId(), payment.externalReference()));
+            return;
+        }
+
+        // O Mercado Pago notifica a autorização antes de confirmar a primeira cobrança.
+        // Acesso só é concedido por uma fatura efetivamente aprovada; aqui tratamos cancelamento/pausa.
+        provider.fetchSubscription(n.dataId())
+                .filter(state -> state.status() == ProviderSubscriptionState.Status.CANCELLED
+                        || state.status() == ProviderSubscriptionState.Status.PAUSED)
+                .ifPresent(state -> {
+                    boolean changed = updater.apply(provider.name(), state);
+                    log.info("Webhook aplicado subscriptionId={} status={} alterou={}",
+                            state.providerSubscriptionId(), state.status(), changed);
+                });
+    }
+
+    private void applySubscription(String subscriptionId, String paymentReference) {
         if (subscriptionId == null) {
             return;
         }
         provider.fetchSubscription(subscriptionId).ifPresent(state -> {
+            if (paymentReference == null || !paymentReference.equalsIgnoreCase(state.externalReference())) {
+                return;
+            }
             boolean changed = updater.apply(provider.name(), state);
             log.info("Webhook aplicado subscriptionId={} status={} alterou={}",
                     subscriptionId, state.status(), changed);

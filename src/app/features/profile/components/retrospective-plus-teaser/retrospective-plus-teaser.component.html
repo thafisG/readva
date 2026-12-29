@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="retrospective-teaser"
+  (click)="clicked.emit()"
+  aria-label="Ver a retrospectiva do mês, recurso do Readva Plus"
+>
+  <div class="teaser-copy">
+    <span class="plus-badge">✦ PLUS</span>
+    <span class="eyebrow">SUA RETROSPECTIVA</span>
+    <strong>{{ monthLabel() }}</strong>
+    <span class="preview">{{ summary().sessions }} momentos · {{ summary().pages }} páginas</span>
+    <span class="teaser-link">Ver minha retrospectiva <span aria-hidden="true">→</span></span>
+  </div>
+  <span class="sparkle" aria-hidden="true">✧</span>
+</button>

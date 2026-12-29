@@ -2,6 +2,8 @@ declare module 'html2canvas' {
   interface Html2CanvasOptions {
     backgroundColor?: string | null;
     scale?: number;
+    useCORS?: boolean;
+    imageTimeout?: number;
   }
 
   function html2canvas(

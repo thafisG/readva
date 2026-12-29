@@ -1,7 +1,8 @@
 <div class="profile-page">
   <main class="profile-content">
     <app-profile-header
-      (customizeAvatar)="avatarBuilderOpen.set(true)"
+      [premium]="subscriptionAccess()?.premium ?? false"
+      (customizeAvatar)="requestAvatarCustomization()"
       (editProfile)="identityEditorOpen.set(true)"
     />
     @if (profileError()) {
@@ -9,15 +10,23 @@
     }
     @let stats = profileStatistics.statistics();
     @if (auth.currentUser()?.id; as readerId) {
-      <app-subscription-card [readerId]="readerId" />
+      <app-subscription-card [readerId]="readerId" (planLoaded)="subscriptionAccess.set($event)" />
     }
     <app-stats-overview [stats]="stats" />
-    <app-monthly-retrospective
-      [summary]="stats.month"
-      [monthLabel]="monthLabel"
-      [readerName]="auth.currentUser()?.name || 'Leitor'"
-      [streak]="stats.currentStreak"
-    />
+    @if (subscriptionAccess()?.premium) {
+      <app-monthly-retrospective
+        [summary]="stats.month"
+        [monthLabel]="monthLabel"
+        [readerName]="auth.currentUser()?.name || 'Leitor'"
+        [streak]="stats.currentStreak"
+      />
+    } @else {
+      <app-retrospective-plus-teaser
+        [summary]="stats.month"
+        [monthLabel]="monthLabel"
+        (clicked)="requestRetrospective()"
+      />
+    }
     <section class="insights-grid">
       <app-weekly-reading-chart [stats]="stats" />
       <app-reading-goals [stats]="stats" />
@@ -28,6 +37,12 @@
 </div>
 
 <app-moka [mood]="mokaMood()" />
+
+<app-plus-gate-dialog
+  [open]="plusGateOpen()"
+  [reason]="plusGateReason()"
+  (closed)="plusGateOpen.set(false)"
+/>
 
 @if (avatarBuilderOpen()) {
   <app-avatar-builder

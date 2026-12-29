@@ -1,0 +1,27 @@
+@if (open()) {
+  <div class="dialog-backdrop" (click)="closed.emit()" (keydown.escape)="closed.emit()">
+    <section
+      class="plus-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="plus-gate-title"
+      aria-describedby="plus-gate-reason plus-gate-payment"
+      (click)="$event.stopPropagation()"
+    >
+      <button type="button" class="close-button" aria-label="Fechar" (click)="closed.emit()">
+        ×
+      </button>
+      <span class="plus-badge">✦ PLUS</span>
+      <h2 id="plus-gate-title">Este espaço faz parte do Readva Plus</h2>
+      <p id="plus-gate-reason">{{ reason() }}</p>
+      <p id="plus-gate-payment" class="payment-copy">
+        Quer virar Plus? Preencha o pedido pelo Pix anual. A equipe envia a chave por e-mail e
+        libera o plano depois de confirmar o pagamento.
+      </p>
+      <div class="dialog-actions">
+        <a routerLink="/plus" (click)="closed.emit()">Ver plano e pedir acesso</a>
+        <button type="button" class="quiet-button" (click)="closed.emit()">Agora não</button>
+      </div>
+    </section>
+  </div>
+}

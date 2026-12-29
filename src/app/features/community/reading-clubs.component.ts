@@ -1,23 +1,28 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import type { BookSearchResult } from '../../core/models/book.model';
 import { AuthService } from '../dashboard/services/auth.service';
 import { BookSearchComponent } from '../dashboard/components/book-search/book-search.component';
 import { ReadingClubApiService } from './services/reading-club-api.service';
 import type { CreateReadingClub, ReadingClub } from './models/reading-club.model';
+import {
+  SubscriptionApiService,
+  type SubscriptionAccess,
+} from '../profile/services/subscription-api.service';
+import { PlusGateDialogComponent } from '../plus/plus-gate-dialog.component';
 
 @Component({
   selector: 'app-reading-clubs',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, BookSearchComponent],
+  imports: [DatePipe, FormsModule, BookSearchComponent, PlusGateDialogComponent],
   templateUrl: './reading-clubs.component.html',
   styleUrl: './reading-clubs.component.scss',
 })
 export class ReadingClubsComponent {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ReadingClubApiService);
+  private readonly subscriptionApi = inject(SubscriptionApiService);
   private readonly readerId = this.auth.currentUser()?.id ?? '';
 
   readonly clubs = signal<ReadingClub[]>([]);
@@ -31,6 +36,14 @@ export class ReadingClubsComponent {
   readonly confirmExit = signal(false);
   readonly errorMessage = signal('');
   readonly feedbackMessage = signal('');
+  readonly subscriptionAccess = signal<SubscriptionAccess | null>(null);
+  readonly accessLoading = signal(true);
+  readonly accessError = signal('');
+  readonly freeClubLimitReached = computed(
+    () => !this.subscriptionAccess()?.premium && this.clubs().length >= 3,
+  );
+  readonly plusGateOpen = signal(false);
+  readonly plusGateReason = signal('');
 
   clubName = '';
   bookTitle = '';
@@ -50,6 +63,22 @@ export class ReadingClubsComponent {
       return;
     }
     this.loadClubs();
+    void this.loadSubscriptionAccess();
+  }
+
+  async loadSubscriptionAccess(): Promise<void> {
+    this.accessLoading.set(true);
+    this.accessError.set('');
+    try {
+      this.subscriptionAccess.set(await this.subscriptionApi.getAccess(this.readerId));
+    } catch {
+      this.subscriptionAccess.set(null);
+      this.accessError.set(
+        'Não conseguimos conferir seu plano. Tente novamente antes de criar ou entrar em um clube.',
+      );
+    } finally {
+      this.accessLoading.set(false);
+    }
   }
 
   loadClubs(): void {
@@ -77,6 +106,7 @@ export class ReadingClubsComponent {
   }
 
   createClub(): void {
+    if (!this.canAddClub()) return;
     const request: CreateReadingClub = {
       name: this.clubName,
       bookTitle: this.bookTitle,
@@ -84,9 +114,13 @@ export class ReadingClubsComponent {
       totalPages: this.totalPages,
       finishBy: this.finishBy,
     };
-    this.submit(() => this.api.create(this.readerId, request), undefined, () => {
-      this.showCreateForm.set(false);
-    });
+    this.submit(
+      () => this.api.create(this.readerId, request),
+      undefined,
+      () => {
+        this.showCreateForm.set(false);
+      },
+    );
   }
 
   selectBook(book: BookSearchResult): void {
@@ -97,7 +131,13 @@ export class ReadingClubsComponent {
 
   joinClub(): void {
     if (!this.inviteCode.trim()) return;
+    if (!this.canAddClub()) return;
     this.submit(() => this.api.join(this.readerId, this.inviteCode));
+  }
+
+  toggleCreateForm(): void {
+    if (!this.showCreateForm() && !this.canAddClub()) return;
+    this.showCreateForm.update((visible) => !visible);
   }
 
   saveProgress(): void {
@@ -107,8 +147,8 @@ export class ReadingClubsComponent {
       this.errorMessage.set(`Escolha uma página entre 0 e ${club.totalPages}.`);
       return;
     }
-    this.submit(() =>
-      this.api.updateProgress(this.readerId, club.id, this.currentPage, this.shareProgress),
+    this.submit(
+      () => this.api.updateProgress(this.readerId, club.id, this.currentPage, this.shareProgress),
       'Seu plano foi atualizado ao seu ritmo.',
     );
   }
@@ -190,7 +230,15 @@ export class ReadingClubsComponent {
           typeof error === 'object' && error !== null && 'error' in error
             ? (error as { error?: { message?: string } }).error?.message
             : undefined;
-        this.errorMessage.set(message || 'Não foi possível salvar. Confira os dados e tente novamente.');
+        if (message?.includes('até 3 clubes') || message?.includes('Readva Plus')) {
+          this.errorMessage.set('');
+          this.openPlusGate('O plano gratuito permite criar ou participar de até 3 clubes.');
+          this.submitting.set(false);
+          return;
+        }
+        this.errorMessage.set(
+          message || 'Não foi possível salvar. Confira os dados e tente novamente.',
+        );
         this.submitting.set(false);
       },
     });
@@ -203,5 +251,24 @@ export class ReadingClubsComponent {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  private canAddClub(): boolean {
+    if (this.accessLoading() || this.accessError()) {
+      this.errorMessage.set(this.accessError() || 'Aguarde enquanto conferimos seu plano.');
+      return false;
+    }
+    if (this.freeClubLimitReached()) {
+      this.openPlusGate(
+        'O plano gratuito permite criar ou participar de até 3 clubes. O Plus libera novos clubes; os atuais continuam acessíveis.',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  private openPlusGate(reason: string): void {
+    this.plusGateReason.set(reason);
+    this.plusGateOpen.set(true);
   }
 }

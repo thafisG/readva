@@ -9,3 +9,4 @@ readva:
       currency: BRL
       reason: Readva Plus (mensal)
       back-url: ${BILLING_BACK_URL:}
+      webhook-url: ${BILLING_WEBHOOK_URL:}

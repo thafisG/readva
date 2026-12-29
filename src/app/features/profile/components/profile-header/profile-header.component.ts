@@ -1,17 +1,17 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../dashboard/services/auth.service';
 import { ChallengesService } from '../../../dashboard/services/challenges.service';
 
 @Component({
   selector: 'app-profile-header',
   standalone: true,
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule],
   templateUrl: './profile-header.component.html',
   styleUrl: './profile-header.component.scss',
 })
 export class ProfileHeaderComponent {
+  readonly premium = input(false);
   readonly customizeAvatar = output<void>();
   readonly editProfile = output<void>();
   readonly auth = inject(AuthService);

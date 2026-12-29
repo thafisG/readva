@@ -20,3 +20,27 @@ services:
         sync: false
       - key: DATABASE_PASSWORD
         sync: false
+      - key: BILLING_ENABLED
+        value: 'false'
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: BILLING_PLUS_AMOUNT
+        sync: false
+      - key: BILLING_BACK_URL
+        sync: false
+      - key: BILLING_WEBHOOK_URL
+        sync: false
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: '587'
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: PLUS_CONTACT_EMAIL
+        sync: false

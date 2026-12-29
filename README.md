@@ -11,12 +11,16 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 - cadastro e login por e-mail e senha, com sessão validada pelo backend;
 - link de cadastro para quem ainda não tem conta e recuperação de senha por e-mail;
 - primeira leitura disponível sem cadastro: cronômetro, resumo e card; o registro fica local e privado até a pessoa entrar ou criar uma conta;
-- perfil com estatísticas, metas, conquistas e avatar personalizável;
+- perfil com estatísticas, metas e conquistas; personalizar o avatar é um recurso Plus;
 - @usuário público e editável para que leitores encontrem e sigam uns aos outros;
 - avatar no dashboard usado como atalho para o perfil;
 - busca de livros e capas em catálogos externos;
 - registro de páginas, minutos, conclusão e biblioteca pessoal;
 - card de leitura em formato Story (1080 × 1920), com livro, páginas, tempo, ofensiva, Moka e compartilhamento opcional;
+- plano gratuito com até 3 clubes; criar ou participar de clubes adicionais e personalizar o avatar exigem Readva Plus;
+- página `/plus` com comparação de planos; o plano anual custa R$ 300,00, com oferta de lançamento por R$ 249,90 via Pix manual, sem boleto ou renovação automática;
+- retrospectiva completa e recomendações da semana aparecem como benefícios Plus; as recomendações usam leituras públicas compartilhadas por pessoas seguidas;
+- a área de recomendações da semana mostra livros compartilhados por leitores seguidos nos últimos sete dias; o plano gratuito pode abrir a área e recebe a explicação do benefício Plus;
 - cronômetro de leitura minimizável com confirmação antes de descartar o progresso;
 - diário privado de leitura e comunidade social com usuários reais;
 - descoberta por @usuário, seguidores persistidos, curtidas e comentários;
@@ -26,7 +30,6 @@ O repositório possui um frontend Angular e um backend Spring Boot. Cadastro, lo
 - missões diárias rotativas, XP, níveis e conquistas;
 - ofensiva baseada somente em sessões de leitura registradas (páginas ou minutos); dias antigos marcados manualmente são descartados;
 - resumo mensal de metas concluídas e dias ativos;
-- retrospectiva mensal de leitura em card compartilhável, recolhida no perfil até ser aberta;
 - recomendações locais por categorias, com explicação do critério;
 - interface responsiva para desktop e dispositivos móveis;
 - animações com suporte à preferência de movimento reduzido.
@@ -146,65 +149,67 @@ Os planos gratuitos têm limites: o serviço Render pode dormir após 15 minutos
 
 ## API atual
 
-| Método | Endpoint                                                  | Responsabilidade                   |
-| ------ | --------------------------------------------------------- | ---------------------------------- |
-| GET    | `/api/auth/csrf`                                          | preparar a proteção CSRF           |
-| POST   | `/api/auth/register`                                      | criar conta e sessão               |
-| POST   | `/api/auth/login`                                         | autenticar e criar sessão          |
-| POST   | `/api/auth/password-reset`                                | pedir link de recuperação          |
-| POST   | `/api/auth/password-reset/confirm`                        | salvar senha nova                  |
-| GET    | `/api/auth/session`                                       | consultar a sessão atual           |
-| POST   | `/api/auth/logout`                                        | encerrar a sessão                  |
-| GET    | `/api/readers/{readerId}`                                 | consultar um leitor                |
-| POST   | `/api/readers/{readerId}/activities`                      | registrar uma leitura              |
-| GET    | `/api/readers/{readerId}/activities`                      | listar leituras do leitor          |
-| PUT    | `/api/readers/{readerId}/activities/{id}`                 | criar ou editar leitura            |
-| POST   | `/api/readers/{readerId}/activities/import`               | importar histórico local           |
-| DELETE | `/api/readers/{readerId}/activities/{id}`                 | excluir uma leitura                |
-| GET    | `/api/readers/{readerId}/books`                           | listar a biblioteca                |
-| PUT    | `/api/readers/{readerId}/books/{id}`                      | criar ou atualizar livro           |
-| POST   | `/api/readers/{readerId}/books/import`                    | importar cache local               |
-| DELETE | `/api/readers/{readerId}/books/{id}`                      | excluir um livro                   |
-| GET    | `/api/readers/{readerId}/gamification`                    | consultar gamificação              |
-| PUT    | `/api/readers/{readerId}/gamification/goals`              | atualizar metas                    |
-| POST   | `/api/readers/{readerId}/gamification/import`             | importar estado local              |
-| POST   | `/api/readers/{readerId}/gamification/missions/seen`      | confirmar missões vistas           |
-| GET    | `/api/readers/{readerId}/profile`                         | consultar perfil                   |
-| GET    | `/api/readers/{readerId}/subscription`                    | consultar plano e acesso premium   |
-| POST   | `/api/readers/{readerId}/subscription/checkout`           | iniciar checkout (desativado por padrão) |
+| Método | Endpoint                                                  | Responsabilidade                             |
+| ------ | --------------------------------------------------------- | -------------------------------------------- |
+| GET    | `/api/auth/csrf`                                          | preparar a proteção CSRF                     |
+| POST   | `/api/auth/register`                                      | criar conta e sessão                         |
+| POST   | `/api/auth/login`                                         | autenticar e criar sessão                    |
+| POST   | `/api/auth/password-reset`                                | pedir link de recuperação                    |
+| POST   | `/api/auth/password-reset/confirm`                        | salvar senha nova                            |
+| GET    | `/api/auth/session`                                       | consultar a sessão atual                     |
+| POST   | `/api/auth/logout`                                        | encerrar a sessão                            |
+| GET    | `/api/readers/{readerId}`                                 | consultar um leitor                          |
+| POST   | `/api/readers/{readerId}/activities`                      | registrar uma leitura                        |
+| GET    | `/api/readers/{readerId}/activities`                      | listar leituras do leitor                    |
+| PUT    | `/api/readers/{readerId}/activities/{id}`                 | criar ou editar leitura                      |
+| POST   | `/api/readers/{readerId}/activities/import`               | importar histórico local                     |
+| DELETE | `/api/readers/{readerId}/activities/{id}`                 | excluir uma leitura                          |
+| GET    | `/api/readers/{readerId}/books`                           | listar a biblioteca                          |
+| PUT    | `/api/readers/{readerId}/books/{id}`                      | criar ou atualizar livro                     |
+| POST   | `/api/readers/{readerId}/books/import`                    | importar cache local                         |
+| DELETE | `/api/readers/{readerId}/books/{id}`                      | excluir um livro                             |
+| GET    | `/api/readers/{readerId}/gamification`                    | consultar gamificação                        |
+| PUT    | `/api/readers/{readerId}/gamification/goals`              | atualizar metas                              |
+| POST   | `/api/readers/{readerId}/gamification/import`             | importar estado local                        |
+| POST   | `/api/readers/{readerId}/gamification/missions/seen`      | confirmar missões vistas                     |
+| GET    | `/api/readers/{readerId}/profile`                         | consultar perfil                             |
+| GET    | `/api/readers/{readerId}/subscription`                    | consultar plano premium                      |
+| POST   | `/api/readers/{readerId}/subscription/checkout`           | iniciar checkout (desativado por padrão)     |
 | POST   | `/api/webhooks/mercadopago`                               | receber atualização assinada do Mercado Pago |
-| PUT    | `/api/readers/{readerId}/profile`                         | atualizar @usuário/nome/bio/avatar |
-| POST   | `/api/readers/{readerId}/profile/import`                  | importar perfil local              |
-| GET    | `/api/readers/{readerId}/clubs`                           | listar clubes do leitor            |
-| POST   | `/api/readers/{readerId}/clubs`                           | criar clube privado                |
-| POST   | `/api/readers/{readerId}/clubs/join`                      | entrar com convite                 |
-| GET    | `/api/readers/{readerId}/clubs/{clubId}`                  | consultar clube e conversa         |
-| PUT    | `/api/readers/{readerId}/clubs/{clubId}/progress`         | ajustar plano individual           |
-| POST   | `/api/readers/{readerId}/clubs/{clubId}/messages`         | enviar comentário protegido        |
-| DELETE | `/api/readers/{readerId}/clubs/{clubId}/membership`       | sair do clube                      |
-| DELETE | `/api/readers/{readerId}/clubs/{clubId}`                  | encerrar como criador              |
-| GET    | `/api/readers/{readerId}/social/users?query=`             | buscar leitores por @usuário       |
-| GET    | `/api/readers/{readerId}/social/following`                | listar quem segue                  |
-| POST   | `/api/readers/{readerId}/social/following/{targetId}`     | seguir leitor                      |
-| DELETE | `/api/readers/{readerId}/social/following/{targetId}`     | deixar de seguir                   |
-| GET    | `/api/readers/{readerId}/social/feed`                     | ler publicações compartilhadas     |
-| PUT    | `/api/readers/{readerId}/social/activities/{id}/sharing`  | publicar ou remover leitura        |
-| POST   | `/api/readers/{readerId}/social/activities/{id}/likes`    | curtir ou remover curtida          |
-| POST   | `/api/readers/{readerId}/social/activities/{id}/comments` | comentar publicação                |
+| PUT    | `/api/readers/{readerId}/profile`                         | atualizar @usuário/nome/bio/avatar           |
+| POST   | `/api/readers/{readerId}/profile/import`                  | importar perfil local                        |
+| GET    | `/api/readers/{readerId}/clubs`                           | listar clubes do leitor                      |
+| POST   | `/api/readers/{readerId}/clubs`                           | criar clube privado                          |
+| POST   | `/api/readers/{readerId}/clubs/join`                      | entrar com convite                           |
+| GET    | `/api/readers/{readerId}/clubs/{clubId}`                  | consultar clube e conversa                   |
+| PUT    | `/api/readers/{readerId}/clubs/{clubId}/progress`         | ajustar plano individual                     |
+| POST   | `/api/readers/{readerId}/clubs/{clubId}/messages`         | enviar comentário protegido                  |
+| DELETE | `/api/readers/{readerId}/clubs/{clubId}/membership`       | sair do clube                                |
+| DELETE | `/api/readers/{readerId}/clubs/{clubId}`                  | encerrar como criador                        |
+| GET    | `/api/readers/{readerId}/social/users?query=`             | buscar leitores por @usuário                 |
+| GET    | `/api/readers/{readerId}/social/following`                | listar quem segue                            |
+| POST   | `/api/readers/{readerId}/social/following/{targetId}`     | seguir leitor                                |
+| DELETE | `/api/readers/{readerId}/social/following/{targetId}`     | deixar de seguir                             |
+| GET    | `/api/readers/{readerId}/social/feed`                     | ler publicações compartilhadas               |
+| PUT    | `/api/readers/{readerId}/social/activities/{id}/sharing`  | publicar ou remover leitura                  |
+| POST   | `/api/readers/{readerId}/social/activities/{id}/likes`    | curtir ou remover curtida                    |
+| POST   | `/api/readers/{readerId}/social/activities/{id}/comments` | comentar publicação                          |
 
 O Angular consome autenticação, biblioteca, histórico de leitura, gamificação e perfil pela API. Ao entrar, os serviços exibem seus caches imediatamente e conciliam o servidor. A primeira sincronização importa os estados legados de gamificação e perfil uma única vez, com marcadores persistidos no banco. O avatar é salvo como escolhas validadas e o SVG é gerado com segurança no navegador. Cada leitura com páginas ou minutos registrados recalcula metas, missões e ofensiva na mesma transação; `occurredOn` preserva o dia correto mesmo entre dispositivos em fusos diferentes. Dias marcados manualmente não são aceitos nem importados para a ofensiva.
 
 ## Rotas do frontend
 
-| Rota          | Tela                                                         |
-| ------------- | ------------------------------------------------------------ |
-| `/`           | Dashboard e jornada de leitura                               |
-| `/biblioteca` | Biblioteca pessoal                                           |
-| `/desafios`   | Missões, XP e conquistas                                     |
-| `/perfil`     | Perfil, estatísticas, metas e avatar                         |
-| `/clubes`     | Clubes privados, plano adaptável e conversa segura           |
-| `/comunidade` | Feed de leituras, descoberta por @usuário e compartilhamento |
-| `/login`      | Login, cadastro e recuperação de senha                       |
+| Rota                  | Tela                                                         |
+| --------------------- | ------------------------------------------------------------ |
+| `/`                   | Dashboard e jornada de leitura                               |
+| `/biblioteca`         | Biblioteca pessoal                                           |
+| `/desafios`           | Missões, XP e conquistas                                     |
+| `/perfil`             | Perfil, estatísticas, metas e plano                          |
+| `/plus`               | Benefícios e instruções do Readva Plus                       |
+| `/plus/recomendacoes` | Livros lidos nesta semana por pessoas seguidas (Plus)        |
+| `/clubes`             | Clubes privados, plano adaptável e conversa segura           |
+| `/comunidade`         | Feed de leituras, descoberta por @usuário e compartilhamento |
+| `/login`              | Login, cadastro e recuperação de senha                       |
 
 As rotas pessoais são protegidas pelo `authGuard`, que valida a sessão no servidor.
 
@@ -269,11 +274,12 @@ Gamificação: leitura/livro → transação de domínio → JDBC + banco → ca
 Perfil: sessão autenticada → API de perfil → JPA/Hibernate → banco → Signal da sessão
 ```
 
-Detalhes adicionais: [arquitetura](docs/architecture.md), [persistência local](docs/storage-schema.md), [acessibilidade](docs/accessibility.md), [proposta freemium](docs/monetization.md) e [backend](backend/README.md).
+Detalhes adicionais: [arquitetura](docs/architecture.md), [persistência local](docs/storage-schema.md), [acessibilidade](docs/accessibility.md), [proposta freemium](docs/monetization.md), [modelo de e-mail das condições anuais](docs/plus-annual-terms-email-template.md) e [backend](backend/README.md).
 
 ## Limitações atuais
 
-- autenticação, biblioteca, atividades, gamificação, perfil, avatar, clubes e comunidade social estão integrados;
+- autenticação, biblioteca, atividades, gamificação, perfil, clubes e comunidade social estão integrados;
+- os limites de clubes e avatar Plus são conferidos no backend; cobrança Pix e aprovação administrativa ainda não estão implementadas e a cobrança segue desativada;
 - a recuperação de senha já está implementada, mas depende das credenciais SMTP no Render para enviar e-mails;
 - cafés e algumas preferências visuais continuam locais;
 - ainda existe cache local por compatibilidade offline e migração incremental;

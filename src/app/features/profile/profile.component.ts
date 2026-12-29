@@ -17,6 +17,9 @@ import { ProfileGoalsService } from './services/profile-goals.service';
 import { ProfileStatisticsService } from './services/profile-statistics.service';
 import { MonthlyRetrospectiveComponent } from './components/monthly-retrospective/monthly-retrospective.component';
 import { SubscriptionCardComponent } from './components/subscription-card/subscription-card.component';
+import type { SubscriptionAccess } from './services/subscription-api.service';
+import { PlusGateDialogComponent } from '../plus/plus-gate-dialog.component';
+import { RetrospectivePlusTeaserComponent } from './components/retrospective-plus-teaser/retrospective-plus-teaser.component';
 
 @Component({
   selector: 'app-profile',
@@ -33,6 +36,8 @@ import { SubscriptionCardComponent } from './components/subscription-card/subscr
     MokaComponent,
     MonthlyRetrospectiveComponent,
     SubscriptionCardComponent,
+    PlusGateDialogComponent,
+    RetrospectivePlusTeaserComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
@@ -43,6 +48,9 @@ export class ProfileComponent {
   readonly profileStatistics = inject(ProfileStatisticsService);
   readonly avatarBuilderOpen = signal(false);
   readonly identityEditorOpen = signal(false);
+  readonly subscriptionAccess = signal<SubscriptionAccess | null>(null);
+  readonly plusGateOpen = signal(false);
+  readonly plusGateReason = signal('');
   readonly profileError = signal('');
   readonly monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
     new Date(),
@@ -63,11 +71,32 @@ export class ProfileComponent {
 
   async saveAvatar(config: AvatarConfig): Promise<void> {
     this.profileError.set('');
+    if (!this.subscriptionAccess()?.premium) {
+      this.profileError.set('A personalização do avatar faz parte do Readva Plus.');
+      return;
+    }
     if (await this.auth.updateAvatar(config)) {
       this.avatarBuilderOpen.set(false);
       return;
     }
     this.profileError.set('Não foi possível salvar o avatar. Verifique se o backend está ativo.');
+  }
+
+  requestAvatarCustomization(): void {
+    if (this.subscriptionAccess()?.premium) {
+      this.avatarBuilderOpen.set(true);
+      return;
+    }
+    this.openPlusGate('A personalização do avatar é um benefício do Readva Plus.');
+  }
+
+  requestRetrospective(): void {
+    this.openPlusGate('Sua retrospectiva completa do mês faz parte do Readva Plus.');
+  }
+
+  private openPlusGate(reason: string): void {
+    this.plusGateReason.set(reason);
+    this.plusGateOpen.set(true);
   }
 
   async saveIdentity(changes: ProfileIdentityChanges): Promise<void> {

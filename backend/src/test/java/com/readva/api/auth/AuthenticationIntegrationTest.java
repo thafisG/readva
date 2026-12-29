@@ -99,13 +99,19 @@ class AuthenticationIntegrationTest {
                 .andReturn();
         Cookie cookie = result.getResponse().getCookie("XSRF-TOKEN");
         assertThat(cookie).isNotNull();
-        return new CsrfCredentials(cookie.getValue(), cookie);
+        HttpSession session = result.getRequest().getSession(false);
+        assertThat(session == null || session instanceof MockHttpSession).isTrue();
+        return new CsrfCredentials(cookie.getValue(), cookie, (MockHttpSession) session);
     }
 
     private MockHttpServletRequestBuilder withCsrf(
             MockHttpServletRequestBuilder request, CsrfCredentials csrf) {
-        return request.header("X-XSRF-TOKEN", csrf.token()).cookie(csrf.cookie());
+        MockHttpServletRequestBuilder csrfRequest = request
+                .header("X-XSRF-TOKEN", csrf.token())
+                .header("X-CSRF-TOKEN", csrf.token())
+                .cookie(csrf.cookie());
+        return csrf.session() == null ? csrfRequest : csrfRequest.session(csrf.session());
     }
 
-    private record CsrfCredentials(String token, Cookie cookie) {}
+    private record CsrfCredentials(String token, Cookie cookie, MockHttpSession session) {}
 }

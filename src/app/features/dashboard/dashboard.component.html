@@ -14,52 +14,6 @@
           }"
           (shareRequested)="openSummaryModal()"
         ></app-streak-challenge>
-        <nav class="navigation-card">
-          <button
-            routerLink="/"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="nav-button"
-          >
-            <mat-icon>home</mat-icon>
-            <span>Início</span>
-          </button>
-
-          <button routerLink="/biblioteca" routerLinkActive="active" class="nav-button">
-            <mat-icon>menu_book</mat-icon>
-            <span>Biblioteca</span>
-          </button>
-
-          <button routerLink="/desafios" routerLinkActive="active" class="nav-button">
-            <mat-icon>track_changes</mat-icon>
-            <span>Desafios e Metas</span>
-            @if (hasUnseenMissions()) {
-              <span class="nav-new-badge">Novo</span>
-            }
-          </button>
-
-          <button routerLink="/clubes" routerLinkActive="active" class="nav-button">
-            <mat-icon>groups</mat-icon>
-            <span>Clubes de leitura</span>
-          </button>
-
-          <button routerLink="/comunidade" routerLinkActive="active" class="nav-button">
-            <mat-icon>forum</mat-icon>
-            <span>Comunidade</span>
-          </button>
-
-          <button routerLink="/perfil" routerLinkActive="active" class="nav-button">
-            <mat-icon>person</mat-icon>
-            <span>Perfil e Estatísticas</span>
-          </button>
-
-          <div class="nav-separator"></div>
-
-          <button (click)="handleLogout()" class="nav-button logout-btn">
-            <mat-icon>logout</mat-icon>
-            <span>Sair</span>
-          </button>
-        </nav>
       </aside>
 
       <main class="center-column">
@@ -151,6 +105,14 @@
         </section>
 
         <app-recommendations [suggestions]="suggestions()" />
+        <a routerLink="/plus/recomendacoes" class="weekly-recommendations-link">
+          <span class="weekly-recommendations-copy">
+            <strong>Quer descobrir mais livros?</strong>
+            <span>Veja os recomendados da semana da sua roda de leitura</span>
+          </span>
+          <span class="plus-tag">PLUS</span>
+          <span aria-hidden="true">→</span>
+        </a>
         <section class="premium-sidebar-card club-invitation-card community-invitation-card">
           <h3 class="sidebar-title">Leia junto com outras pessoas</h3>
           <p>Encontre leitores pelo @usuário, compartilhe seus momentos e troque recomendações.</p>
